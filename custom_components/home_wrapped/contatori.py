@@ -16,6 +16,7 @@ Tutto il resto avviene in callback sul loop (solo somme in dizionari, niente I/O
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import json
 import logging
 
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE, EVENT_STATE_CHANGED
@@ -72,6 +73,45 @@ def unisci(dest: dict, parziale: dict) -> None:
                 dm[i] += v
         if (t := e.get("tardi")) and t["m"] > d.get("tardi", {}).get("m", 0):
             d["tardi"] = t
+    for eid, a in parziale.get("a", {}).items():
+        d = dest["a"].setdefault(eid, {"n": 0, "h": [0] * 24, "g": {}})
+        d["n"] += a["n"]
+        d["h"] = [x + y for x, y in zip(d["h"], a["h"])]
+        for g, n in a["g"].items():
+            d["g"][g] = d["g"].get(g, 0) + n
+    for tipo, v in parziale.get("v", {}).items():
+        d = dest["v"].setdefault(tipo, {"n": 0, "g": {}, "top": {}})
+        d["n"] += v["n"]
+        for g, n in v["g"].items():
+            d["g"][g] = d["g"].get(g, 0) + n
+        for campo, valori in v.get("top", {}).items():
+            dt_ = d["top"].setdefault(campo, {})
+            for k, n in valori.items():
+                if k in dt_ or len(dt_) < MAX_VALORI_TOP:
+                    dt_[k] = dt_.get(k, 0) + n
+
+
+def conta_automazione(dati: dict, eid: str, quando: datetime) -> None:
+    a = dati["a"].setdefault(eid, {"n": 0, "h": [0] * 24, "g": {}})
+    a["n"] += 1
+    a["h"][dt_util.as_local(quando).hour] += 1
+    g = _giorno(quando)
+    a["g"][g] = a["g"].get(g, 0) + 1
+
+
+def conta_evento(dati: dict, tipo: str, quando: datetime, dati_evento: dict, campi: set[str]) -> None:
+    v = dati["v"].setdefault(tipo, {"n": 0, "g": {}, "top": {}})
+    v["n"] += 1
+    g = _giorno(quando)
+    v["g"][g] = v["g"].get(g, 0) + 1
+    for campo in campi:
+        valore = dati_evento.get(campo)
+        if valore in (None, ""):
+            continue
+        top = v["top"].setdefault(campo, {})
+        valore = str(valore)[:60]
+        if valore in top or len(top) < MAX_VALORI_TOP:
+            top[valore] = top.get(valore, 0) + 1
 
 
 def registra(dati: dict, anno: int, eid: str, vecchio: str | None, vecchio_da: datetime | None,
@@ -112,7 +152,9 @@ class Contatori:
         self._sporco = False
 
     def _vuoto(self) -> dict:
-        return {"dal": dt_util.utcnow().isoformat(), "e": {}, "a": {}, "v": {}, "u": {}}
+        ora = dt_util.utcnow().isoformat()
+        # "dal" = da quando ci sono dati (si sposta indietro col recupero); "diretta_dal" = inizio del conteggio in diretta
+        return {"dal": ora, "diretta_dal": ora, "e": {}, "a": {}, "v": {}, "u": {}}
 
     async def async_avvia(self, eventi: set[str], campi_top: dict[str, set[str]]) -> None:
         self.eventi = set(eventi)
@@ -127,6 +169,8 @@ class Contatori:
         self._annulla.append(async_track_time_interval(self.hass, self._salva_periodico, SALVA_OGNI))
         if self._nuovo:
             self.hass.async_create_background_task(self.async_recupera(), f"{DOMAIN}_recupero")
+        if not self.dati.get("recupero_eventi_fatto"):
+            self.hass.async_create_background_task(self.async_recupera_eventi(), f"{DOMAIN}_recupero_eventi")
 
     @callback
     def aggiungi_eventi(self, eventi: set[str], campi_top: dict[str, set[str]]) -> None:
@@ -156,7 +200,7 @@ class Contatori:
         except ImportError:
             return
         # fino a quando e' partito il conteggio in diretta: cosi' niente viene contato due volte
-        fine = dt_util.parse_datetime(self.dati.get("dal", "")) or dt_util.utcnow()
+        fine = dt_util.parse_datetime(self.dati.get("diretta_dal") or self.dati.get("dal", "")) or dt_util.utcnow()
         inizio = _inizio_anno(self.anno)
         anno = self.anno
         ids = [s.entity_id for s in self.hass.states.async_all() if s.domain in DOMINI_CONTATI]
@@ -202,6 +246,69 @@ class Contatori:
         self.dati["recupero_fatto"] = True
         self.store.async_delay_save(lambda: self.dati, 0)
         _LOGGER.info("Home Wrapped: recuperati %s cambi di stato dal recorder (dal %s)", recuperati, self.dati["dal"])
+
+    async def async_recupera_eventi(self) -> None:
+        """Primo avvio: esecuzioni delle automazioni (automation_triggered) e gli eventi chiesti dalle pagine
+        (es. flightradar24_entry) ancora presenti nel recorder. Query SQL in sola lettura nell'executor del recorder,
+        conteggio anche li'; sul loop solo la somma. Si ferma all'inizio del conteggio in diretta (niente doppi)."""
+        try:
+            from sqlalchemy import bindparam, text  # noqa: PLC0415
+
+            from homeassistant.components.recorder import get_instance  # noqa: PLC0415
+            from homeassistant.components.recorder.util import session_scope  # noqa: PLC0415
+        except ImportError:
+            return
+        fine = dt_util.parse_datetime(self.dati.get("diretta_dal", ""))
+        azzera = fine is None  # file di una versione vecchia: non si sa quando e' partita la diretta
+        if azzera:             # -> si recupera fino ad ora e si buttano le esecuzioni contate in diretta finora
+            fine = dt_util.utcnow()
+        inizio, anno = _inizio_anno(self.anno), self.anno
+        tipi = ["automation_triggered", *sorted(self.eventi)]
+        campi = {k: set(v) for k, v in self.campi_top.items()}
+        sql = text(
+            "SELECT t.event_type, e.time_fired_ts, d.shared_data FROM events e "
+            "JOIN event_types t ON e.event_type_id = t.event_type_id "
+            "LEFT JOIN event_data d ON e.data_id = d.data_id "
+            "WHERE t.event_type IN :tipi AND e.time_fired_ts >= :da AND e.time_fired_ts < :a"
+        ).bindparams(bindparam("tipi", expanding=True))
+
+        def lavora() -> tuple[dict, int]:
+            parziale: dict = {"a": {}, "v": {}}
+            n = 0
+            with session_scope(hass=self.hass, read_only=True) as sessione:
+                righe = sessione.execute(sql, {"tipi": tipi, "da": inizio.timestamp(), "a": fine.timestamp()})
+                for tipo, ts, dati_json in righe:
+                    try:
+                        dati_evento = json.loads(dati_json) if dati_json else {}
+                    except ValueError:
+                        dati_evento = {}
+                    quando = dt_util.utc_from_timestamp(ts)
+                    if tipo == "automation_triggered":
+                        if eid := dati_evento.get("entity_id"):
+                            conta_automazione(parziale, eid, quando)
+                            n += 1
+                    else:
+                        conta_evento(parziale, tipo, quando, dati_evento, campi.get(tipo, set()))
+                        n += 1
+            return parziale, n
+
+        try:
+            parziale, n = await get_instance(self.hass).async_add_executor_job(lavora)
+        except Exception:  # noqa: BLE001 - il recupero e' un di piu': se fallisce si parte da oggi
+            _LOGGER.exception("Recupero degli eventi dal recorder non riuscito")
+            return
+        if anno != self.anno:
+            return
+        if azzera:
+            self.dati["a"] = {}
+            for tipo in tipi[1:]:
+                self.dati["v"].pop(tipo, None)
+            self.dati["diretta_dal"] = fine.isoformat()
+        unisci(self.dati, parziale)
+        self.dati["recupero_eventi_fatto"] = True
+        self.dati["eventi_recuperati"] = n
+        self.store.async_delay_save(lambda: self.dati, 0)
+        _LOGGER.info("Home Wrapped: recuperati %s eventi (automazioni e altri) dal recorder", n)
 
     async def async_ferma(self) -> None:
         for annulla in self._annulla:
@@ -258,29 +365,14 @@ class Contatori:
         eid = event.data.get("entity_id")
         if not eid:
             return
-        a = self.dati["a"].setdefault(eid, {"n": 0, "h": [0] * 24, "g": {}})
-        a["n"] += 1
-        a["h"][dt_util.as_local(event.time_fired).hour] += 1
-        g = _giorno(event.time_fired)
-        a["g"][g] = a["g"].get(g, 0) + 1
+        conta_automazione(self.dati, eid, event.time_fired)
         self._sporco = True
 
     @callback
     def _evento(self, event: Event) -> None:
         if self._cambio_anno(event.time_fired):
             return
-        v = self.dati["v"].setdefault(event.event_type, {"n": 0, "g": {}, "top": {}})
-        v["n"] += 1
-        g = _giorno(event.time_fired)
-        v["g"][g] = v["g"].get(g, 0) + 1
-        for campo in self.campi_top.get(event.event_type, ()):
-            valore = event.data.get(campo)
-            if valore in (None, ""):
-                continue
-            top = v["top"].setdefault(campo, {})
-            valore = str(valore)[:60]
-            if valore in top or len(top) < MAX_VALORI_TOP:
-                top[valore] = top.get(valore, 0) + 1
+        conta_evento(self.dati, event.event_type, event.time_fired, event.data, self.campi_top.get(event.event_type, set()))
         self._sporco = True
 
     def secondi_in_corso(self, entity_id: str, stato: str) -> float:
