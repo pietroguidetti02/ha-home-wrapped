@@ -1,0 +1,76 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "Your home's year in review, as animated stories. After setup, add the «Home Wrapped» card to a dashboard. Counts (lights, doors, automations) start today; energy, temperatures and rain come from statistics you already have."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Data sources",
+          "pagine": "Pages to hide",
+          "salva": "Save and close",
+          "notifica": "Yearly notification",
+          "aspetto": "Appearance"
+        }
+      },
+      "fonti": {
+        "title": "Data sources",
+        "description": "Leave empty for automatic detection.",
+        "data": {
+          "pioggia": "Rain (total precipitation)",
+          "temp_esterna": "Outdoor temperature",
+          "vento": "Wind speed",
+          "pihole_bloccati": "Pi-hole: ads blocked today",
+          "pihole_percento": "Pi-hole: % blocked",
+          "velocita_download": "Internet download speed",
+          "velocita_upload": "Internet upload speed"
+        }
+      },
+      "pagine": {
+        "title": "Pages",
+        "description": "Pages without data disappear on their own: here you can hide others too.",
+        "data": {
+          "pagine_spente": "Hidden pages"
+        }
+      },
+      "notifica": {
+        "title": "«Your year is ready» notification",
+        "description": "Sent once a year, like Spotify's; tapping it opens the Wrapped full screen. In January it refers to the year that just ended. To test it now: service home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Enabled",
+          "notifica_servizi": "Send to (notify services)",
+          "notifica_giorno": "Day (MM-DD)",
+          "notifica_ora": "Time",
+          "notifica_titolo": "Title (empty = default)",
+          "notifica_testo": "Message (empty = default)"
+        }
+      },
+      "aspetto": {
+        "title": "Appearance",
+        "description": "The /home-wrapped page always opens full screen; for a TV add ?ciclo=1 to the address.",
+        "data": {
+          "barra_laterale": "Show in the sidebar"
+        }
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Recalculate",
+      "description": "Clears the cache so numbers are recalculated next time the Wrapped is opened."
+    },
+    "invia_notifica": {
+      "name": "Send notification now",
+      "description": "Sends the notification now to all chosen services (test)."
+    }
+  }
+}

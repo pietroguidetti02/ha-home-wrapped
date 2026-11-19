@@ -1,0 +1,59 @@
+{
+  "id": "automazioni",
+  "ordine": 20,
+  "nome": {
+    "it": "Automazioni",
+    "en": "Automations"
+  },
+  "palette": [
+    "#0e3b2e",
+    "#06281f",
+    "#1ed760",
+    "#00b3a4",
+    "#c6ff3d"
+  ],
+  "icone": [
+    "gear",
+    "rise"
+  ],
+  "richiede": [
+    "auto.totale"
+  ],
+  "dati": {
+    "auto": {
+      "tipo": "automazioni",
+      "n": 5
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Automazioni",
+        "en": "Automations"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Il tuo assistente non ha mai dormito",
+        "en": "Your assistant never slept"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "auto.totale",
+      "unita": {
+        "it": "esecuzioni",
+        "en": "runs"
+      }
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "**{auto.quante}** automazioni hanno lavorato per te. Il **{auto.notte_pct}%** delle esecuzioni è avvenuto di notte.",
+        "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night."
+      }
+    }
+  ]
+}

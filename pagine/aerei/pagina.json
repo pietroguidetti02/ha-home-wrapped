@@ -1,0 +1,67 @@
+{
+  "id": "aerei",
+  "ordine": 65,
+  "nome": {
+    "it": "Aerei",
+    "en": "Planes"
+  },
+  "palette": [
+    "#0a1f44",
+    "#1b0b3b",
+    "#1db0ff",
+    "#a46bff",
+    "#ffffff"
+  ],
+  "icone": [
+    "plane",
+    "rise"
+  ],
+  "richiede": [
+    "voli.totale"
+  ],
+  "dati": {
+    "voli": {
+      "tipo": "eventi",
+      "evento": "flightradar24_entry",
+      "top": [
+        "airline_short",
+        "aircraft_model"
+      ]
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Il cielo sopra casa",
+        "en": "The sky above you"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "voli.totale",
+      "unita": {
+        "it": "aerei passati sopra di te",
+        "en": "planes flew over your home"
+      }
+    },
+    {
+      "tipo": "aereo"
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Record il **{voli.giorno|data}** con {voli.giorno_valore} voli.",
+        "en": "Record on **{voli.giorno|data}** with {voli.giorno_valore} flights."
+      }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 1,
+      "testo": {
+        "it": "Compagnia più vista: **{voli.top_airline_short}**. Aereo più comune: **{voli.top_aircraft_model}**.",
+        "en": "Most seen airline: **{voli.top_airline_short}**. Most common aircraft: **{voli.top_aircraft_model}**."
+      }
+    }
+  ]
+}

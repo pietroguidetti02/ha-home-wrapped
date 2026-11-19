@@ -1,0 +1,14 @@
+{
+  "domain": "home_wrapped",
+  "name": "Home Wrapped",
+  "after_dependencies": ["energy", "automation", "notify"],
+  "codeowners": ["@pietroguidetti02"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "panel_custom", "recorder", "websocket_api"],
+  "documentation": "https://github.com/pietroguidetti02/ha-home-wrapped",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/pietroguidetti02/ha-home-wrapped/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "top_automazioni",
+  "ordine": 25,
+  "durata": 10,
+  "nome": {
+    "it": "Le automazioni più scattate",
+    "en": "Top automations"
+  },
+  "palette": [
+    "#0b3a3a",
+    "#0c1f3d",
+    "#00e0a4",
+    "#1db0ff",
+    "#c6ff3d"
+  ],
+  "icone": [
+    "gear",
+    "glow"
+  ],
+  "richiede": [
+    "automazioni.auto.top"
+  ],
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Le più scattate",
+        "en": "Most triggered"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "La tua top 5",
+        "en": "Your top 5"
+      }
+    },
+    {
+      "tipo": "automazioni",
+      "valore": "automazioni.auto.top",
+      "n": 5
+    }
+  ]
+}

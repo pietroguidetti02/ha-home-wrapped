@@ -1,0 +1,76 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "Il riassunto dell'anno della tua casa, a storie animate. Dopo l'installazione aggiungi la card «Home Wrapped» a una dashboard. I conteggi (luci, porte, automazioni) partono da oggi; energia, temperature e pioggia arrivano dalle statistiche già salvate."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Fonti dei dati",
+          "pagine": "Pagine da nascondere",
+          "salva": "Salva e chiudi",
+          "notifica": "Notifica annuale",
+          "aspetto": "Aspetto"
+        }
+      },
+      "fonti": {
+        "title": "Fonti dei dati",
+        "description": "Lascia vuoto per la scelta automatica.",
+        "data": {
+          "pioggia": "Pioggia (precipitazioni totali)",
+          "temp_esterna": "Temperatura esterna",
+          "vento": "Velocità del vento",
+          "pihole_bloccati": "Pi-hole: pubblicità bloccate oggi",
+          "pihole_percento": "Pi-hole: % bloccate",
+          "velocita_download": "Velocità internet in download",
+          "velocita_upload": "Velocità internet in upload"
+        }
+      },
+      "pagine": {
+        "title": "Pagine",
+        "description": "Le pagine senza dati spariscono da sole: qui puoi nascondere anche le altre.",
+        "data": {
+          "pagine_spente": "Pagine nascoste"
+        }
+      },
+      "notifica": {
+        "title": "Notifica «Il tuo anno è pronto»",
+        "description": "Arriva una volta l'anno, come quella di Spotify; toccandola si apre il Wrapped a schermo intero. A gennaio vale per l'anno appena finito. Per provarla subito: servizio home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Attiva",
+          "notifica_servizi": "A chi mandarla (servizi notify)",
+          "notifica_giorno": "Giorno (MM-GG)",
+          "notifica_ora": "Ora",
+          "notifica_titolo": "Titolo (vuoto = predefinito)",
+          "notifica_testo": "Testo (vuoto = predefinito)"
+        }
+      },
+      "aspetto": {
+        "title": "Aspetto",
+        "description": "La pagina /home-wrapped si apre sempre a schermo intero; per la TV aggiungi ?ciclo=1 all'indirizzo.",
+        "data": {
+          "barra_laterale": "Mostra nella barra laterale"
+        }
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Ricalcola",
+      "description": "Svuota la cache: alla prossima apertura i numeri vengono ricalcolati."
+    },
+    "invia_notifica": {
+      "name": "Invia notifica ora",
+      "description": "Manda subito la notifica a tutti i servizi scelti (prova)."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "persone",
+  "ordine": 90,
+  "nome": {
+    "it": "Persone",
+    "en": "People"
+  },
+  "palette": [
+    "#173d12",
+    "#0b2a2e",
+    "#8bd450",
+    "#1fb5a8",
+    "#f4ff8a"
+  ],
+  "icone": [
+    "user",
+    "heart",
+    "rise"
+  ],
+  "richiede": [
+    "persone"
+  ],
+  "dati": {
+    "persone": {
+      "tipo": "persone"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Persone",
+        "en": "People"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "{persone.0.nome} è il re del divano",
+        "en": "{persone.0.nome} rules the couch"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "persone.0.pct_casa",
+      "unita": {
+        "it": "% del tempo a casa",
+        "en": "% of the time at home"
+      }
+    },
+    {
+      "tipo": "barra",
+      "valore": "persone.0.pct_casa"
+    },
+    {
+      "tipo": "classifica",
+      "valore": "persone",
+      "campo": "pct_casa",
+      "unita": "%",
+      "n": 5
+    }
+  ]
+}

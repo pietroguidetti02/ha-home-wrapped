@@ -1,0 +1,59 @@
+{
+  "id": "casa_neon",
+  "ordine": 35,
+  "durata": 11,
+  "nome": {
+    "it": "La casa al neon",
+    "en": "Neon house"
+  },
+  "palette": [
+    "#05060f",
+    "#120a2e",
+    "#00e5ff",
+    "#ff2fd1",
+    "#3b5bff"
+  ],
+  "icone": [
+    "bulb",
+    "glow"
+  ],
+  "richiede": [
+    "pianta"
+  ],
+  "dati": {
+    "pianta": {
+      "tipo": "pianta",
+      "fonte": {
+        "dominio": "light"
+      }
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "La casa al neon",
+        "en": "Neon house"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Dove si è accesa la luce",
+        "en": "Where the lights were on"
+      }
+    },
+    {
+      "tipo": "pianta",
+      "valore": "pianta",
+      "poco": {
+        "it": "poco",
+        "en": "little"
+      },
+      "tanto": {
+        "it": "tanto",
+        "en": "a lot"
+      }
+    }
+  ]
+}

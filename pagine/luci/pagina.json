@@ -1,0 +1,74 @@
+{
+  "id": "luci",
+  "ordine": 30,
+  "nome": {
+    "it": "Luci",
+    "en": "Lights"
+  },
+  "palette": [
+    "#4a2600",
+    "#7a1d00",
+    "#ffb300",
+    "#ff5a1f",
+    "#ffe17a"
+  ],
+  "icone": [
+    "bulb",
+    "glow"
+  ],
+  "richiede": [
+    "ore"
+  ],
+  "dati": {
+    "ore": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "light"
+      }
+    },
+    "volte": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "light"
+      }
+    },
+    "top": {
+      "tipo": "classifica",
+      "fonte": {
+        "dominio": "light"
+      },
+      "misura": "ore",
+      "n": 5
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Luci",
+        "en": "Lights"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "ore",
+      "unita": {
+        "it": "ore di luce accesa",
+        "en": "hours of light on"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Le hai accese **{volte}** volte. La più accesa: **{top.0.nome}**.",
+        "en": "You switched them on **{volte}** times. The brightest: **{top.0.nome}**."
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "top",
+      "unita": "h"
+    }
+  ]
+}

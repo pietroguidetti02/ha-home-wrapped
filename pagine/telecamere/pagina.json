@@ -1,0 +1,128 @@
+{
+  "id": "telecamere",
+  "ordine": 80,
+  "nome": {
+    "it": "Telecamere (Frigate)",
+    "en": "Cameras (Frigate)"
+  },
+  "palette": [
+    "#0d1b12",
+    "#1f0b2e",
+    "#00ff9c",
+    "#00b3ff",
+    "#ff2fd1"
+  ],
+  "icone": [
+    "cam",
+    "eye",
+    "glow"
+  ],
+  "richiede": [
+    "persone"
+  ],
+  "dati": {
+    "persone": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "integrazione": "frigate",
+        "contiene": "_person_occupancy"
+      }
+    },
+    "auto": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "integrazione": "frigate",
+        "contiene": "_car_occupancy"
+      }
+    },
+    "animali": {
+      "tipo": "conteggio",
+      "fonte": [
+        {
+          "dominio": "binary_sensor",
+          "integrazione": "frigate",
+          "contiene": "_cat_occupancy"
+        },
+        {
+          "dominio": "binary_sensor",
+          "integrazione": "frigate",
+          "contiene": "_dog_occupancy"
+        },
+        {
+          "dominio": "binary_sensor",
+          "integrazione": "frigate",
+          "contiene": "_bird_occupancy"
+        }
+      ]
+    },
+    "top": {
+      "tipo": "classifica",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "integrazione": "frigate",
+        "contiene": "_person_occupancy"
+      },
+      "n": 3
+    },
+    "record": {
+      "tipo": "giorno_record",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "integrazione": "frigate",
+        "contiene": "_person_occupancy"
+      }
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Telecamere",
+        "en": "Cameras"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Frigate ha visto tutto",
+        "en": "Frigate saw everything"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "persone",
+      "unita": {
+        "it": "passaggi di persone",
+        "en": "people sightings"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "auto",
+          "etichetta": {
+            "it": "auto",
+            "en": "cars"
+          }
+        },
+        {
+          "valore": "animali",
+          "etichetta": {
+            "it": "animali",
+            "en": "animals"
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "La più trafficata: **{top.0.nome}**. Giorno record: **{record.giorno|data}**.",
+        "en": "Busiest: **{top.0.nome}**. Record day: **{record.giorno|data}**."
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "clima",
+  "ordine": 40,
+  "nome": {
+    "it": "Clima",
+    "en": "Climate"
+  },
+  "palette": [
+    "#4a0f0f",
+    "#0a2a4a",
+    "#ff4d2e",
+    "#1e90ff",
+    "#ffd166"
+  ],
+  "icone": [
+    "flame",
+    "snow",
+    "rise"
+  ],
+  "dati": {
+    "caldo": {
+      "tipo": "statistica",
+      "fonte": "auto:temp_esterna",
+      "calcolo": "giorno_max"
+    },
+    "freddo": {
+      "tipo": "statistica",
+      "fonte": "auto:temp_esterna",
+      "calcolo": "giorno_min"
+    },
+    "riscaldamento": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "climate"
+      },
+      "stato": "heat"
+    },
+    "clima": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "climate"
+      },
+      "stato": "cool"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Clima",
+        "en": "Climate"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Un anno di estremi",
+        "en": "A year of extremes"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "testo": "{caldo.valore|1}°",
+          "etichetta": {
+            "it": "il più caldo · {caldo.giorno|data}",
+            "en": "hottest · {caldo.giorno|data}"
+          }
+        },
+        {
+          "testo": "{freddo.valore|1}°",
+          "etichetta": {
+            "it": "il più freddo · {freddo.giorno|data}",
+            "en": "coldest · {freddo.giorno|data}"
+          }
+        },
+        {
+          "valore": "riscaldamento",
+          "etichetta": {
+            "it": "ore di riscaldamento",
+            "en": "heating hours"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "clima",
+          "etichetta": {
+            "it": "ore di condizionatore",
+            "en": "A/C hours"
+          },
+          "decimali": 0
+        }
+      ]
+    }
+  ]
+}

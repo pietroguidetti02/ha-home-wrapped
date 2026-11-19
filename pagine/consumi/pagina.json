@@ -1,0 +1,67 @@
+{
+  "id": "consumi",
+  "ordine": 55,
+  "nome": {
+    "it": "Consumi",
+    "en": "Consumption"
+  },
+  "palette": [
+    "#062c4a",
+    "#0a1840",
+    "#00c2ff",
+    "#3b5bff",
+    "#7cf6ff"
+  ],
+  "icone": [
+    "bolt",
+    "glow"
+  ],
+  "richiede": [
+    "totale"
+  ],
+  "dati": {
+    "totale": {
+      "tipo": "statistica",
+      "fonte": "energia:rete",
+      "calcolo": "totale"
+    },
+    "mesi": {
+      "tipo": "statistica",
+      "fonte": "energia:rete",
+      "calcolo": "mesi"
+    },
+    "telefoni": {
+      "tipo": "formula",
+      "espressione": "totale * 1000 / 15"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Consumi",
+        "en": "Consumption"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "totale",
+      "unita": {
+        "it": "kWh presi dalla rete",
+        "en": "kWh from the grid"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "mesi",
+      "valore": "mesi"
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
+        "en": "Enough to charge **{telefoni|0}** phones."
+      }
+    }
+  ]
+}

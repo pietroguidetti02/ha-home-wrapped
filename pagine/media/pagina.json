@@ -1,0 +1,71 @@
+{
+  "id": "media",
+  "ordine": 95,
+  "nome": {
+    "it": "TV e media",
+    "en": "TV & media"
+  },
+  "palette": [
+    "#1d1036",
+    "#3b0a2a",
+    "#a46bff",
+    "#ff2e63",
+    "#ffe066"
+  ],
+  "icone": [
+    "tv",
+    "glow"
+  ],
+  "richiede": [
+    "ore"
+  ],
+  "dati": {
+    "ore": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "media_player"
+      },
+      "stato": "playing"
+    },
+    "top": {
+      "tipo": "classifica",
+      "fonte": {
+        "dominio": "media_player"
+      },
+      "stato": "playing",
+      "misura": "ore",
+      "n": 3
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "TV e media",
+        "en": "TV & media"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "ore",
+      "unita": {
+        "it": "ore di riproduzione",
+        "en": "hours of playback"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Il più usato: **{top.0.nome}**.",
+        "en": "Most used: **{top.0.nome}**."
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "top",
+      "unita": "h",
+      "n": 3
+    }
+  ]
+}

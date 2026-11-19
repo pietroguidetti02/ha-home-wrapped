@@ -1,0 +1,57 @@
+{
+  "id": "intro",
+  "ordine": 10,
+  "nome": {
+    "it": "Apertura",
+    "en": "Intro"
+  },
+  "palette": [
+    "#121a3a",
+    "#2a0f55",
+    "#1db0ff",
+    "#7a2cff",
+    "#00e0a4"
+  ],
+  "icone": [
+    "gear",
+    "rise"
+  ],
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Il tuo anno in casa",
+        "en": "Your year at home"
+      }
+    },
+    {
+      "tipo": "titolone",
+      "testo": {
+        "it": "La tua casa nel {anno}",
+        "en": "Your home in {anno}"
+      }
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Un anno di luci, porte, automazioni e cieli. Ecco cosa è successo davvero.",
+        "en": "A year of lights, doors, automations and skies. Here is what really happened."
+      }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 1.1,
+      "testo": {
+        "it": "I conteggi partono dal **{dal_parziale|data}**, quando hai installato Home Wrapped.",
+        "en": "Counts start on **{dal_parziale|data}**, when you installed Home Wrapped."
+      }
+    },
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Tocca per andare avanti →",
+        "en": "Tap to continue →"
+      }
+    }
+  ]
+}

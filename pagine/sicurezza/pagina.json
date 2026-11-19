@@ -1,0 +1,109 @@
+{
+  "id": "sicurezza",
+  "ordine": 75,
+  "durata": 9,
+  "nome": {
+    "it": "Sicurezza",
+    "en": "Security"
+  },
+  "palette": [
+    "#2a0505",
+    "#14141f",
+    "#ff2e3b",
+    "#ff8a00",
+    "#5b3cff"
+  ],
+  "icone": [
+    "shield",
+    "eye",
+    "glow"
+  ],
+  "dati": {
+    "ore_inserito": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "alarm_control_panel"
+      },
+      "stato": "armed*"
+    },
+    "inserimenti": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "alarm_control_panel"
+      },
+      "stato": "armed*"
+    },
+    "scatti": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "alarm_control_panel"
+      },
+      "stato": "triggered"
+    },
+    "movimento": {
+      "tipo": "classifica",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "device_class": "motion"
+      },
+      "n": 4
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Sicurezza",
+        "en": "Security"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "La casa ha fatto la guardia",
+        "en": "Your home stood guard"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "ore_inserito",
+      "unita": {
+        "it": "ore di allarme inserito",
+        "en": "hours armed"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "inserimenti",
+          "etichetta": {
+            "it": "inserimenti",
+            "en": "times armed"
+          }
+        },
+        {
+          "testo": "{scatti}",
+          "etichetta": {
+            "it": "volte che è scattato",
+            "en": "times triggered"
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "I sensori di movimento più attivi:",
+        "en": "Busiest motion sensors:"
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "movimento",
+      "n": 4,
+      "ritardo": 0.9
+    }
+  ]
+}

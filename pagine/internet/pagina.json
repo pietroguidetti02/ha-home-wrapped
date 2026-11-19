@@ -1,0 +1,94 @@
+{
+  "id": "internet",
+  "ordine": 85,
+  "nome": {
+    "it": "Internet",
+    "en": "Internet"
+  },
+  "palette": [
+    "#03141f",
+    "#10082e",
+    "#00c2ff",
+    "#7a2cff",
+    "#00e0a4"
+  ],
+  "icone": [
+    "globe",
+    "shield",
+    "rise"
+  ],
+  "dati": {
+    "bloccati": {
+      "tipo": "statistica",
+      "fonte": "auto:pihole_bloccati",
+      "calcolo": "somma_max_giornalieri"
+    },
+    "percento": {
+      "tipo": "statistica",
+      "fonte": "auto:pihole_percento",
+      "calcolo": "media"
+    },
+    "download": {
+      "tipo": "statistica",
+      "fonte": "auto:velocita_download",
+      "calcolo": "media"
+    },
+    "upload": {
+      "tipo": "statistica",
+      "fonte": "auto:velocita_upload",
+      "calcolo": "media"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Internet",
+        "en": "Internet"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "La rete di casa",
+        "en": "Your home network"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "bloccati",
+      "unita": {
+        "it": "pubblicità e tracker bloccati",
+        "en": "ads and trackers blocked"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "percento",
+          "etichetta": {
+            "it": "% delle richieste",
+            "en": "% of requests"
+          }
+        },
+        {
+          "valore": "download",
+          "etichetta": {
+            "it": "Mbps medi in download",
+            "en": "Mbps avg download"
+          },
+          "decimali": 1
+        },
+        {
+          "valore": "upload",
+          "etichetta": {
+            "it": "Mbps medi in upload",
+            "en": "Mbps avg upload"
+          },
+          "decimali": 1
+        }
+      ]
+    }
+  ]
+}

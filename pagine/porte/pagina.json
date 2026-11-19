@@ -1,0 +1,94 @@
+{
+  "id": "porte",
+  "ordine": 70,
+  "nome": {
+    "it": "Porte",
+    "en": "Doors"
+  },
+  "palette": [
+    "#3d0b3a",
+    "#1e0b40",
+    "#ff3fa4",
+    "#8a2be2",
+    "#ffb3e6"
+  ],
+  "icone": [
+    "door",
+    "glow"
+  ],
+  "richiede": [
+    "aperture"
+  ],
+  "dati": {
+    "aperture": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "device_class": [
+          "door",
+          "garage_door",
+          "opening"
+        ]
+      }
+    },
+    "top": {
+      "tipo": "classifica",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "device_class": [
+          "door",
+          "garage_door",
+          "opening"
+        ]
+      },
+      "n": 3
+    },
+    "record": {
+      "tipo": "giorno_record",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "device_class": [
+          "door",
+          "garage_door",
+          "opening"
+        ]
+      }
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Porte e finestre",
+        "en": "Doors and windows"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Si sono aperte",
+        "en": "They opened"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "aperture",
+      "unita": {
+        "it": "volte",
+        "en": "times"
+      }
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Giorno più trafficato: **{record.giorno|data}** con {record.valore} aperture.",
+        "en": "Busiest day: **{record.giorno|data}** with {record.valore} openings."
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "top",
+      "n": 3
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "solare",
+  "ordine": 50,
+  "nome": {
+    "it": "Pannelli solari",
+    "en": "Solar"
+  },
+  "palette": [
+    "#5a3b00",
+    "#0d3b2a",
+    "#ffd000",
+    "#ff8a00",
+    "#7dff9b"
+  ],
+  "icone": [
+    "sun",
+    "leaf",
+    "rise"
+  ],
+  "richiede": [
+    "prodotti"
+  ],
+  "dati": {
+    "prodotti": {
+      "tipo": "statistica",
+      "fonte": "energia:solare",
+      "calcolo": "totale"
+    },
+    "immessa": {
+      "tipo": "statistica",
+      "fonte": "energia:immessa",
+      "calcolo": "totale"
+    },
+    "migliore": {
+      "tipo": "statistica",
+      "fonte": "energia:solare",
+      "calcolo": "giorno_max"
+    },
+    "autoconsumo": {
+      "tipo": "formula",
+      "espressione": "(prodotti - immessa) / prodotti * 100"
+    },
+    "risparmio": {
+      "tipo": "formula",
+      "espressione": "(prodotti - immessa) * 0.25"
+    },
+    "co2": {
+      "tipo": "formula",
+      "espressione": "prodotti * 0.38"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Pannelli solari",
+        "en": "Solar panels"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "prodotti",
+      "unita": {
+        "it": "kWh prodotti dal sole",
+        "en": "kWh from the sun"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "anello",
+      "valore": "autoconsumo",
+      "etichetta": {
+        "it": "consumata in casa",
+        "en": "used at home"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "risparmio",
+          "etichetta": {
+            "it": "€ risparmiati (stima a 0,25 €/kWh)",
+            "en": "€ saved (est. 0.25 €/kWh)"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "co2",
+          "etichetta": {
+            "it": "kg di CO₂ evitati",
+            "en": "kg CO₂ avoided"
+          },
+          "decimali": 0
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Giorno migliore: **{migliore.giorno|data}** con {migliore.valore|1} kWh.",
+        "en": "Best day: **{migliore.giorno|data}** with {migliore.valore|1} kWh."
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "id": "personalita",
+  "ordine": 98,
+  "nome": {
+    "it": "Personalità domotica",
+    "en": "Smart home personality"
+  },
+  "coriandoli": true,
+  "palette": [
+    "#060815",
+    "#1a0b3d",
+    "#5b3cff",
+    "#ff2fd1",
+    "#2ef2ff"
+  ],
+  "icone": [
+    "star",
+    "glow"
+  ],
+  "dati": {
+    "tipo": {
+      "tipo": "personalita",
+      "predefinita": "equilibrato",
+      "regole": [
+        {
+          "id": "nottambulo",
+          "valore": "automazioni.auto.notte_pct",
+          "soglia": 30
+        },
+        {
+          "id": "regista",
+          "valore": "automazioni.auto.totale",
+          "soglia": 20000
+        },
+        {
+          "id": "ecologista",
+          "valore": "solare.autoconsumo",
+          "soglia": 60
+        },
+        {
+          "id": "pantofolaio",
+          "valore": "persone.persone.0.pct_casa",
+          "soglia": 75
+        },
+        {
+          "id": "osservatore",
+          "valore": "aerei.voli.totale",
+          "soglia": 2000
+        },
+        {
+          "id": "cinefilo",
+          "valore": "media.ore",
+          "soglia": 500
+        },
+        {
+          "id": "guardiano",
+          "valore": "sicurezza.ore_inserito",
+          "soglia": 2000
+        }
+      ]
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "La tua personalità domotica",
+        "en": "Your smart home personality"
+      }
+    },
+    {
+      "tipo": "personalita",
+      "valore": "tipo",
+      "personalita": {
+        "nottambulo": {
+          "nome": {
+            "it": "Il Nottambulo",
+            "en": "The Night Owl"
+          },
+          "tratto": {
+            "it": "Luci notturne",
+            "en": "Night lights"
+          },
+          "descrizione": {
+            "it": "Il {automazioni.auto.notte_pct}% delle automazioni parte di notte. La casa ti conosce meglio al buio.",
+            "en": "{automazioni.auto.notte_pct}% of your automations run at night. Your home knows you best in the dark."
+          }
+        },
+        "regista": {
+          "nome": {
+            "it": "Il Regista",
+            "en": "The Director"
+          },
+          "tratto": {
+            "it": "Tutto automatico",
+            "en": "Everything automated"
+          },
+          "descrizione": {
+            "it": "{automazioni.auto.totale} esecuzioni: in casa tua non si muove foglia senza un'automazione.",
+            "en": "{automazioni.auto.totale} runs: nothing moves in your home without an automation."
+          }
+        },
+        "ecologista": {
+          "nome": {
+            "it": "L'Ecologista",
+            "en": "The Eco Hero"
+          },
+          "tratto": {
+            "it": "Sole in tasca",
+            "en": "Sun-powered"
+          },
+          "descrizione": {
+            "it": "Hai usato in casa il {solare.autoconsumo|0}% di quello che hai prodotto.",
+            "en": "You used {solare.autoconsumo|0}% of your own solar energy."
+          }
+        },
+        "pantofolaio": {
+          "nome": {
+            "it": "Il Pantofolaio",
+            "en": "The Homebody"
+          },
+          "tratto": {
+            "it": "Divano d'oro",
+            "en": "Golden couch"
+          },
+          "descrizione": {
+            "it": "Casa dolce casa: {persone.persone.0.pct_casa}% del tempo tra le tue mura.",
+            "en": "Home sweet home: {persone.persone.0.pct_casa}% of the time inside."
+          }
+        },
+        "osservatore": {
+          "nome": {
+            "it": "L'Osservatore del Cielo",
+            "en": "The Sky Watcher"
+          },
+          "tratto": {
+            "it": "Occhio al cielo",
+            "en": "Eyes on the sky"
+          },
+          "descrizione": {
+            "it": "{aerei.voli.totale} aerei seguiti dal divano.",
+            "en": "{aerei.voli.totale} planes tracked from the couch."
+          }
+        },
+        "cinefilo": {
+          "nome": {
+            "it": "Il Cinefilo",
+            "en": "The Movie Buff"
+          },
+          "tratto": {
+            "it": "Pop-corn",
+            "en": "Popcorn"
+          },
+          "descrizione": {
+            "it": "{media.ore|0} ore davanti allo schermo.",
+            "en": "{media.ore|0} hours in front of the screen."
+          }
+        },
+        "guardiano": {
+          "nome": {
+            "it": "Il Guardiano",
+            "en": "The Guardian"
+          },
+          "tratto": {
+            "it": "Sempre all'erta",
+            "en": "Always alert"
+          },
+          "descrizione": {
+            "it": "{sicurezza.ore_inserito|0} ore di allarme inserito.",
+            "en": "{sicurezza.ore_inserito|0} hours armed."
+          }
+        },
+        "equilibrato": {
+          "nome": {
+            "it": "L'Equilibrato",
+            "en": "The Balanced One"
+          },
+          "descrizione": {
+            "it": "Un po' di tutto, senza esagerare. La casa perfetta.",
+            "en": "A bit of everything, nothing excessive. The perfect home."
+          }
+        }
+      }
+    }
+  ]
+}

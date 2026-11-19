@@ -1,0 +1,1572 @@
+[
+ {
+  "id": "intro",
+  "ordine": 10,
+  "nome": {
+   "it": "Apertura",
+   "en": "Intro"
+  },
+  "palette": [
+   "#121a3a",
+   "#2a0f55",
+   "#1db0ff",
+   "#7a2cff",
+   "#00e0a4"
+  ],
+  "icone": [
+   "gear",
+   "rise"
+  ],
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Il tuo anno in casa",
+     "en": "Your year at home"
+    }
+   },
+   {
+    "tipo": "titolone",
+    "testo": {
+     "it": "La tua casa nel {anno}",
+     "en": "Your home in {anno}"
+    }
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Un anno di luci, porte, automazioni e cieli. Ecco cosa è successo davvero.",
+     "en": "A year of lights, doors, automations and skies. Here is what really happened."
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 1.1,
+    "testo": {
+     "it": "I conteggi partono dal **{dal_parziale|data}**, quando hai installato Home Wrapped.",
+     "en": "Counts start on **{dal_parziale|data}**, when you installed Home Wrapped."
+    }
+   },
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Tocca per andare avanti →",
+     "en": "Tap to continue →"
+    }
+   }
+  ]
+ },
+ {
+  "id": "automazioni",
+  "ordine": 20,
+  "nome": {
+   "it": "Automazioni",
+   "en": "Automations"
+  },
+  "palette": [
+   "#0e3b2e",
+   "#06281f",
+   "#1ed760",
+   "#00b3a4",
+   "#c6ff3d"
+  ],
+  "icone": [
+   "gear",
+   "rise"
+  ],
+  "richiede": [
+   "auto.totale"
+  ],
+  "dati": {
+   "auto": {
+    "tipo": "automazioni",
+    "n": 5
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Automazioni",
+     "en": "Automations"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Il tuo assistente non ha mai dormito",
+     "en": "Your assistant never slept"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "auto.totale",
+    "unita": {
+     "it": "esecuzioni",
+     "en": "runs"
+    }
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "**{auto.quante}** automazioni hanno lavorato per te. Il **{auto.notte_pct}%** delle esecuzioni è avvenuto di notte.",
+     "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night."
+    }
+   }
+  ]
+ },
+ {
+  "id": "top_automazioni",
+  "ordine": 25,
+  "durata": 10,
+  "nome": {
+   "it": "Le automazioni più scattate",
+   "en": "Top automations"
+  },
+  "palette": [
+   "#0b3a3a",
+   "#0c1f3d",
+   "#00e0a4",
+   "#1db0ff",
+   "#c6ff3d"
+  ],
+  "icone": [
+   "gear",
+   "glow"
+  ],
+  "richiede": [
+   "automazioni.auto.top"
+  ],
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Le più scattate",
+     "en": "Most triggered"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "La tua top 5",
+     "en": "Your top 5"
+    }
+   },
+   {
+    "tipo": "automazioni",
+    "valore": "automazioni.auto.top",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "luci",
+  "ordine": 30,
+  "nome": {
+   "it": "Luci",
+   "en": "Lights"
+  },
+  "palette": [
+   "#4a2600",
+   "#7a1d00",
+   "#ffb300",
+   "#ff5a1f",
+   "#ffe17a"
+  ],
+  "icone": [
+   "bulb",
+   "glow"
+  ],
+  "richiede": [
+   "ore"
+  ],
+  "dati": {
+   "ore": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "light"
+    }
+   },
+   "volte": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "light"
+    }
+   },
+   "top": {
+    "tipo": "classifica",
+    "fonte": {
+     "dominio": "light"
+    },
+    "misura": "ore",
+    "n": 5
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Luci",
+     "en": "Lights"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "ore",
+    "unita": {
+     "it": "ore di luce accesa",
+     "en": "hours of light on"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Le hai accese **{volte}** volte. La più accesa: **{top.0.nome}**.",
+     "en": "You switched them on **{volte}** times. The brightest: **{top.0.nome}**."
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "top",
+    "unita": "h"
+   }
+  ]
+ },
+ {
+  "id": "casa_neon",
+  "ordine": 35,
+  "durata": 11,
+  "nome": {
+   "it": "La casa al neon",
+   "en": "Neon house"
+  },
+  "palette": [
+   "#05060f",
+   "#120a2e",
+   "#00e5ff",
+   "#ff2fd1",
+   "#3b5bff"
+  ],
+  "icone": [
+   "bulb",
+   "glow"
+  ],
+  "richiede": [
+   "pianta"
+  ],
+  "dati": {
+   "pianta": {
+    "tipo": "pianta",
+    "fonte": {
+     "dominio": "light"
+    }
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "La casa al neon",
+     "en": "Neon house"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Dove si è accesa la luce",
+     "en": "Where the lights were on"
+    }
+   },
+   {
+    "tipo": "pianta",
+    "valore": "pianta",
+    "poco": {
+     "it": "poco",
+     "en": "little"
+    },
+    "tanto": {
+     "it": "tanto",
+     "en": "a lot"
+    }
+   }
+  ]
+ },
+ {
+  "id": "clima",
+  "ordine": 40,
+  "nome": {
+   "it": "Clima",
+   "en": "Climate"
+  },
+  "palette": [
+   "#4a0f0f",
+   "#0a2a4a",
+   "#ff4d2e",
+   "#1e90ff",
+   "#ffd166"
+  ],
+  "icone": [
+   "flame",
+   "snow",
+   "rise"
+  ],
+  "dati": {
+   "caldo": {
+    "tipo": "statistica",
+    "fonte": "auto:temp_esterna",
+    "calcolo": "giorno_max"
+   },
+   "freddo": {
+    "tipo": "statistica",
+    "fonte": "auto:temp_esterna",
+    "calcolo": "giorno_min"
+   },
+   "riscaldamento": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "climate"
+    },
+    "stato": "heat"
+   },
+   "clima": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "climate"
+    },
+    "stato": "cool"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Clima",
+     "en": "Climate"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Un anno di estremi",
+     "en": "A year of extremes"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "testo": "{caldo.valore|1}°",
+      "etichetta": {
+       "it": "il più caldo · {caldo.giorno|data}",
+       "en": "hottest · {caldo.giorno|data}"
+      }
+     },
+     {
+      "testo": "{freddo.valore|1}°",
+      "etichetta": {
+       "it": "il più freddo · {freddo.giorno|data}",
+       "en": "coldest · {freddo.giorno|data}"
+      }
+     },
+     {
+      "valore": "riscaldamento",
+      "etichetta": {
+       "it": "ore di riscaldamento",
+       "en": "heating hours"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "clima",
+      "etichetta": {
+       "it": "ore di condizionatore",
+       "en": "A/C hours"
+      },
+      "decimali": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "solare",
+  "ordine": 50,
+  "nome": {
+   "it": "Pannelli solari",
+   "en": "Solar"
+  },
+  "palette": [
+   "#5a3b00",
+   "#0d3b2a",
+   "#ffd000",
+   "#ff8a00",
+   "#7dff9b"
+  ],
+  "icone": [
+   "sun",
+   "leaf",
+   "rise"
+  ],
+  "richiede": [
+   "prodotti"
+  ],
+  "dati": {
+   "prodotti": {
+    "tipo": "statistica",
+    "fonte": "energia:solare",
+    "calcolo": "totale"
+   },
+   "immessa": {
+    "tipo": "statistica",
+    "fonte": "energia:immessa",
+    "calcolo": "totale"
+   },
+   "migliore": {
+    "tipo": "statistica",
+    "fonte": "energia:solare",
+    "calcolo": "giorno_max"
+   },
+   "autoconsumo": {
+    "tipo": "formula",
+    "espressione": "(prodotti - immessa) / prodotti * 100"
+   },
+   "risparmio": {
+    "tipo": "formula",
+    "espressione": "(prodotti - immessa) * 0.25"
+   },
+   "co2": {
+    "tipo": "formula",
+    "espressione": "prodotti * 0.38"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Pannelli solari",
+     "en": "Solar panels"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "prodotti",
+    "unita": {
+     "it": "kWh prodotti dal sole",
+     "en": "kWh from the sun"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "anello",
+    "valore": "autoconsumo",
+    "etichetta": {
+     "it": "consumata in casa",
+     "en": "used at home"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "risparmio",
+      "etichetta": {
+       "it": "€ risparmiati (stima a 0,25 €/kWh)",
+       "en": "€ saved (est. 0.25 €/kWh)"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "co2",
+      "etichetta": {
+       "it": "kg di CO₂ evitati",
+       "en": "kg CO₂ avoided"
+      },
+      "decimali": 0
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Giorno migliore: **{migliore.giorno|data}** con {migliore.valore|1} kWh.",
+     "en": "Best day: **{migliore.giorno|data}** with {migliore.valore|1} kWh."
+    }
+   }
+  ]
+ },
+ {
+  "id": "consumi",
+  "ordine": 55,
+  "nome": {
+   "it": "Consumi",
+   "en": "Consumption"
+  },
+  "palette": [
+   "#062c4a",
+   "#0a1840",
+   "#00c2ff",
+   "#3b5bff",
+   "#7cf6ff"
+  ],
+  "icone": [
+   "bolt",
+   "glow"
+  ],
+  "richiede": [
+   "totale"
+  ],
+  "dati": {
+   "totale": {
+    "tipo": "statistica",
+    "fonte": "energia:rete",
+    "calcolo": "totale"
+   },
+   "mesi": {
+    "tipo": "statistica",
+    "fonte": "energia:rete",
+    "calcolo": "mesi"
+   },
+   "telefoni": {
+    "tipo": "formula",
+    "espressione": "totale * 1000 / 15"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Consumi",
+     "en": "Consumption"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "totale",
+    "unita": {
+     "it": "kWh presi dalla rete",
+     "en": "kWh from the grid"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "mesi",
+    "valore": "mesi"
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
+     "en": "Enough to charge **{telefoni|0}** phones."
+    }
+   }
+  ]
+ },
+ {
+  "id": "meteo",
+  "ordine": 60,
+  "nome": {
+   "it": "Meteo",
+   "en": "Weather"
+  },
+  "palette": [
+   "#14213d",
+   "#0b2e4a",
+   "#4ea8de",
+   "#5e60ce",
+   "#90e0ef"
+  ],
+  "icone": [
+   "drop",
+   "wind",
+   "fall"
+  ],
+  "richiede": [
+   "pioggia"
+  ],
+  "dati": {
+   "pioggia": {
+    "tipo": "statistica",
+    "fonte": "auto:pioggia",
+    "calcolo": "totale"
+   },
+   "bagnato": {
+    "tipo": "statistica",
+    "fonte": "auto:pioggia",
+    "calcolo": "giorno_max"
+   },
+   "vento": {
+    "tipo": "statistica",
+    "fonte": "auto:vento",
+    "calcolo": "max"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Meteo",
+     "en": "Weather"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "pioggia",
+    "unita": {
+     "it": "mm di pioggia",
+     "en": "mm of rain"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "testo": "{bagnato.valore|0} mm",
+      "etichetta": {
+       "it": "giorno più bagnato · {bagnato.giorno|data}",
+       "en": "wettest day · {bagnato.giorno|data}"
+      }
+     },
+     {
+      "valore": "vento",
+      "etichetta": {
+       "it": "raffica massima",
+       "en": "max gust"
+      },
+      "decimali": 0
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Una piscina profonda **{pioggia|x0.1|0} cm** sul tetto.",
+     "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof."
+    }
+   }
+  ]
+ },
+ {
+  "id": "aerei",
+  "ordine": 65,
+  "nome": {
+   "it": "Aerei",
+   "en": "Planes"
+  },
+  "palette": [
+   "#0a1f44",
+   "#1b0b3b",
+   "#1db0ff",
+   "#a46bff",
+   "#ffffff"
+  ],
+  "icone": [
+   "plane",
+   "rise"
+  ],
+  "richiede": [
+   "voli.totale"
+  ],
+  "dati": {
+   "voli": {
+    "tipo": "eventi",
+    "evento": "flightradar24_entry",
+    "top": [
+     "airline_short",
+     "aircraft_model"
+    ]
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Il cielo sopra casa",
+     "en": "The sky above you"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "voli.totale",
+    "unita": {
+     "it": "aerei passati sopra di te",
+     "en": "planes flew over your home"
+    }
+   },
+   {
+    "tipo": "aereo"
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Record il **{voli.giorno|data}** con {voli.giorno_valore} voli.",
+     "en": "Record on **{voli.giorno|data}** with {voli.giorno_valore} flights."
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 1,
+    "testo": {
+     "it": "Compagnia più vista: **{voli.top_airline_short}**. Aereo più comune: **{voli.top_aircraft_model}**.",
+     "en": "Most seen airline: **{voli.top_airline_short}**. Most common aircraft: **{voli.top_aircraft_model}**."
+    }
+   }
+  ]
+ },
+ {
+  "id": "porte",
+  "ordine": 70,
+  "nome": {
+   "it": "Porte",
+   "en": "Doors"
+  },
+  "palette": [
+   "#3d0b3a",
+   "#1e0b40",
+   "#ff3fa4",
+   "#8a2be2",
+   "#ffb3e6"
+  ],
+  "icone": [
+   "door",
+   "glow"
+  ],
+  "richiede": [
+   "aperture"
+  ],
+  "dati": {
+   "aperture": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "device_class": [
+      "door",
+      "garage_door",
+      "opening"
+     ]
+    }
+   },
+   "top": {
+    "tipo": "classifica",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "device_class": [
+      "door",
+      "garage_door",
+      "opening"
+     ]
+    },
+    "n": 3
+   },
+   "record": {
+    "tipo": "giorno_record",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "device_class": [
+      "door",
+      "garage_door",
+      "opening"
+     ]
+    }
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Porte e finestre",
+     "en": "Doors and windows"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Si sono aperte",
+     "en": "They opened"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "aperture",
+    "unita": {
+     "it": "volte",
+     "en": "times"
+    }
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Giorno più trafficato: **{record.giorno|data}** con {record.valore} aperture.",
+     "en": "Busiest day: **{record.giorno|data}** with {record.valore} openings."
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "top",
+    "n": 3
+   }
+  ]
+ },
+ {
+  "id": "sicurezza",
+  "ordine": 75,
+  "durata": 9,
+  "nome": {
+   "it": "Sicurezza",
+   "en": "Security"
+  },
+  "palette": [
+   "#2a0505",
+   "#14141f",
+   "#ff2e3b",
+   "#ff8a00",
+   "#5b3cff"
+  ],
+  "icone": [
+   "shield",
+   "eye",
+   "glow"
+  ],
+  "dati": {
+   "ore_inserito": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "alarm_control_panel"
+    },
+    "stato": "armed*"
+   },
+   "inserimenti": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "alarm_control_panel"
+    },
+    "stato": "armed*"
+   },
+   "scatti": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "alarm_control_panel"
+    },
+    "stato": "triggered"
+   },
+   "movimento": {
+    "tipo": "classifica",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "device_class": "motion"
+    },
+    "n": 4
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Sicurezza",
+     "en": "Security"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "La casa ha fatto la guardia",
+     "en": "Your home stood guard"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "ore_inserito",
+    "unita": {
+     "it": "ore di allarme inserito",
+     "en": "hours armed"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "inserimenti",
+      "etichetta": {
+       "it": "inserimenti",
+       "en": "times armed"
+      }
+     },
+     {
+      "testo": "{scatti}",
+      "etichetta": {
+       "it": "volte che è scattato",
+       "en": "times triggered"
+      }
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "I sensori di movimento più attivi:",
+     "en": "Busiest motion sensors:"
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "movimento",
+    "n": 4,
+    "ritardo": 0.9
+   }
+  ]
+ },
+ {
+  "id": "telecamere",
+  "ordine": 80,
+  "nome": {
+   "it": "Telecamere (Frigate)",
+   "en": "Cameras (Frigate)"
+  },
+  "palette": [
+   "#0d1b12",
+   "#1f0b2e",
+   "#00ff9c",
+   "#00b3ff",
+   "#ff2fd1"
+  ],
+  "icone": [
+   "cam",
+   "eye",
+   "glow"
+  ],
+  "richiede": [
+   "persone"
+  ],
+  "dati": {
+   "persone": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "integrazione": "frigate",
+     "contiene": "_person_occupancy"
+    }
+   },
+   "auto": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "integrazione": "frigate",
+     "contiene": "_car_occupancy"
+    }
+   },
+   "animali": {
+    "tipo": "conteggio",
+    "fonte": [
+     {
+      "dominio": "binary_sensor",
+      "integrazione": "frigate",
+      "contiene": "_cat_occupancy"
+     },
+     {
+      "dominio": "binary_sensor",
+      "integrazione": "frigate",
+      "contiene": "_dog_occupancy"
+     },
+     {
+      "dominio": "binary_sensor",
+      "integrazione": "frigate",
+      "contiene": "_bird_occupancy"
+     }
+    ]
+   },
+   "top": {
+    "tipo": "classifica",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "integrazione": "frigate",
+     "contiene": "_person_occupancy"
+    },
+    "n": 3
+   },
+   "record": {
+    "tipo": "giorno_record",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "integrazione": "frigate",
+     "contiene": "_person_occupancy"
+    }
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Telecamere",
+     "en": "Cameras"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Frigate ha visto tutto",
+     "en": "Frigate saw everything"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "persone",
+    "unita": {
+     "it": "passaggi di persone",
+     "en": "people sightings"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "auto",
+      "etichetta": {
+       "it": "auto",
+       "en": "cars"
+      }
+     },
+     {
+      "valore": "animali",
+      "etichetta": {
+       "it": "animali",
+       "en": "animals"
+      }
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "La più trafficata: **{top.0.nome}**. Giorno record: **{record.giorno|data}**.",
+     "en": "Busiest: **{top.0.nome}**. Record day: **{record.giorno|data}**."
+    }
+   }
+  ]
+ },
+ {
+  "id": "internet",
+  "ordine": 85,
+  "nome": {
+   "it": "Internet",
+   "en": "Internet"
+  },
+  "palette": [
+   "#03141f",
+   "#10082e",
+   "#00c2ff",
+   "#7a2cff",
+   "#00e0a4"
+  ],
+  "icone": [
+   "globe",
+   "shield",
+   "rise"
+  ],
+  "dati": {
+   "bloccati": {
+    "tipo": "statistica",
+    "fonte": "auto:pihole_bloccati",
+    "calcolo": "somma_max_giornalieri"
+   },
+   "percento": {
+    "tipo": "statistica",
+    "fonte": "auto:pihole_percento",
+    "calcolo": "media"
+   },
+   "download": {
+    "tipo": "statistica",
+    "fonte": "auto:velocita_download",
+    "calcolo": "media"
+   },
+   "upload": {
+    "tipo": "statistica",
+    "fonte": "auto:velocita_upload",
+    "calcolo": "media"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Internet",
+     "en": "Internet"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "La rete di casa",
+     "en": "Your home network"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "bloccati",
+    "unita": {
+     "it": "pubblicità e tracker bloccati",
+     "en": "ads and trackers blocked"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "percento",
+      "etichetta": {
+       "it": "% delle richieste",
+       "en": "% of requests"
+      }
+     },
+     {
+      "valore": "download",
+      "etichetta": {
+       "it": "Mbps medi in download",
+       "en": "Mbps avg download"
+      },
+      "decimali": 1
+     },
+     {
+      "valore": "upload",
+      "etichetta": {
+       "it": "Mbps medi in upload",
+       "en": "Mbps avg upload"
+      },
+      "decimali": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "persone",
+  "ordine": 90,
+  "nome": {
+   "it": "Persone",
+   "en": "People"
+  },
+  "palette": [
+   "#173d12",
+   "#0b2a2e",
+   "#8bd450",
+   "#1fb5a8",
+   "#f4ff8a"
+  ],
+  "icone": [
+   "user",
+   "heart",
+   "rise"
+  ],
+  "richiede": [
+   "persone"
+  ],
+  "dati": {
+   "persone": {
+    "tipo": "persone"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Persone",
+     "en": "People"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "{persone.0.nome} è il re del divano",
+     "en": "{persone.0.nome} rules the couch"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "persone.0.pct_casa",
+    "unita": {
+     "it": "% del tempo a casa",
+     "en": "% of the time at home"
+    }
+   },
+   {
+    "tipo": "barra",
+    "valore": "persone.0.pct_casa"
+   },
+   {
+    "tipo": "classifica",
+    "valore": "persone",
+    "campo": "pct_casa",
+    "unita": "%",
+    "n": 5
+   }
+  ]
+ },
+ {
+  "id": "media",
+  "ordine": 95,
+  "nome": {
+   "it": "TV e media",
+   "en": "TV & media"
+  },
+  "palette": [
+   "#1d1036",
+   "#3b0a2a",
+   "#a46bff",
+   "#ff2e63",
+   "#ffe066"
+  ],
+  "icone": [
+   "tv",
+   "glow"
+  ],
+  "richiede": [
+   "ore"
+  ],
+  "dati": {
+   "ore": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "media_player"
+    },
+    "stato": "playing"
+   },
+   "top": {
+    "tipo": "classifica",
+    "fonte": {
+     "dominio": "media_player"
+    },
+    "stato": "playing",
+    "misura": "ore",
+    "n": 3
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "TV e media",
+     "en": "TV & media"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "ore",
+    "unita": {
+     "it": "ore di riproduzione",
+     "en": "hours of playback"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Il più usato: **{top.0.nome}**.",
+     "en": "Most used: **{top.0.nome}**."
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "top",
+    "unita": "h",
+    "n": 3
+   }
+  ]
+ },
+ {
+  "id": "personalita",
+  "ordine": 98,
+  "nome": {
+   "it": "Personalità domotica",
+   "en": "Smart home personality"
+  },
+  "coriandoli": true,
+  "palette": [
+   "#060815",
+   "#1a0b3d",
+   "#5b3cff",
+   "#ff2fd1",
+   "#2ef2ff"
+  ],
+  "icone": [
+   "star",
+   "glow"
+  ],
+  "dati": {
+   "tipo": {
+    "tipo": "personalita",
+    "predefinita": "equilibrato",
+    "regole": [
+     {
+      "id": "nottambulo",
+      "valore": "automazioni.auto.notte_pct",
+      "soglia": 30
+     },
+     {
+      "id": "regista",
+      "valore": "automazioni.auto.totale",
+      "soglia": 20000
+     },
+     {
+      "id": "ecologista",
+      "valore": "solare.autoconsumo",
+      "soglia": 60
+     },
+     {
+      "id": "pantofolaio",
+      "valore": "persone.persone.0.pct_casa",
+      "soglia": 75
+     },
+     {
+      "id": "osservatore",
+      "valore": "aerei.voli.totale",
+      "soglia": 2000
+     },
+     {
+      "id": "cinefilo",
+      "valore": "media.ore",
+      "soglia": 500
+     },
+     {
+      "id": "guardiano",
+      "valore": "sicurezza.ore_inserito",
+      "soglia": 2000
+     }
+    ]
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "La tua personalità domotica",
+     "en": "Your smart home personality"
+    }
+   },
+   {
+    "tipo": "personalita",
+    "valore": "tipo",
+    "personalita": {
+     "nottambulo": {
+      "nome": {
+       "it": "Il Nottambulo",
+       "en": "The Night Owl"
+      },
+      "tratto": {
+       "it": "Luci notturne",
+       "en": "Night lights"
+      },
+      "descrizione": {
+       "it": "Il {automazioni.auto.notte_pct}% delle automazioni parte di notte. La casa ti conosce meglio al buio.",
+       "en": "{automazioni.auto.notte_pct}% of your automations run at night. Your home knows you best in the dark."
+      }
+     },
+     "regista": {
+      "nome": {
+       "it": "Il Regista",
+       "en": "The Director"
+      },
+      "tratto": {
+       "it": "Tutto automatico",
+       "en": "Everything automated"
+      },
+      "descrizione": {
+       "it": "{automazioni.auto.totale} esecuzioni: in casa tua non si muove foglia senza un'automazione.",
+       "en": "{automazioni.auto.totale} runs: nothing moves in your home without an automation."
+      }
+     },
+     "ecologista": {
+      "nome": {
+       "it": "L'Ecologista",
+       "en": "The Eco Hero"
+      },
+      "tratto": {
+       "it": "Sole in tasca",
+       "en": "Sun-powered"
+      },
+      "descrizione": {
+       "it": "Hai usato in casa il {solare.autoconsumo|0}% di quello che hai prodotto.",
+       "en": "You used {solare.autoconsumo|0}% of your own solar energy."
+      }
+     },
+     "pantofolaio": {
+      "nome": {
+       "it": "Il Pantofolaio",
+       "en": "The Homebody"
+      },
+      "tratto": {
+       "it": "Divano d'oro",
+       "en": "Golden couch"
+      },
+      "descrizione": {
+       "it": "Casa dolce casa: {persone.persone.0.pct_casa}% del tempo tra le tue mura.",
+       "en": "Home sweet home: {persone.persone.0.pct_casa}% of the time inside."
+      }
+     },
+     "osservatore": {
+      "nome": {
+       "it": "L'Osservatore del Cielo",
+       "en": "The Sky Watcher"
+      },
+      "tratto": {
+       "it": "Occhio al cielo",
+       "en": "Eyes on the sky"
+      },
+      "descrizione": {
+       "it": "{aerei.voli.totale} aerei seguiti dal divano.",
+       "en": "{aerei.voli.totale} planes tracked from the couch."
+      }
+     },
+     "cinefilo": {
+      "nome": {
+       "it": "Il Cinefilo",
+       "en": "The Movie Buff"
+      },
+      "tratto": {
+       "it": "Pop-corn",
+       "en": "Popcorn"
+      },
+      "descrizione": {
+       "it": "{media.ore|0} ore davanti allo schermo.",
+       "en": "{media.ore|0} hours in front of the screen."
+      }
+     },
+     "guardiano": {
+      "nome": {
+       "it": "Il Guardiano",
+       "en": "The Guardian"
+      },
+      "tratto": {
+       "it": "Sempre all'erta",
+       "en": "Always alert"
+      },
+      "descrizione": {
+       "it": "{sicurezza.ore_inserito|0} ore di allarme inserito.",
+       "en": "{sicurezza.ore_inserito|0} hours armed."
+      }
+     },
+     "equilibrato": {
+      "nome": {
+       "it": "L'Equilibrato",
+       "en": "The Balanced One"
+      },
+      "descrizione": {
+       "it": "Un po' di tutto, senza esagerare. La casa perfetta.",
+       "en": "A bit of everything, nothing excessive. The perfect home."
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "riepilogo",
+  "ordine": 99,
+  "durata": 15,
+  "nome": {
+   "it": "Riepilogo",
+   "en": "Summary"
+  },
+  "palette": [
+   "#111111",
+   "#2a2a2a",
+   "#1db0ff",
+   "#ff3fa4",
+   "#1ed760"
+  ],
+  "icone": [
+   "star",
+   "rise"
+  ],
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Il tuo {anno}",
+     "en": "Your {anno}"
+    }
+   },
+   {
+    "tipo": "riepilogo",
+    "voci": [
+     {
+      "largo": true,
+      "etichetta": {
+       "it": "Personalità",
+       "en": "Personality"
+      },
+      "testo": "{__persona}"
+     },
+     {
+      "largo": true,
+      "etichetta": {
+       "it": "Automazione top",
+       "en": "Top automation"
+      },
+      "testo": "{automazioni.auto.top.0.nome}"
+     },
+     {
+      "etichetta": {
+       "it": "Esecuzioni",
+       "en": "Runs"
+      },
+      "testo": "{automazioni.auto.totale}"
+     },
+     {
+      "etichetta": {
+       "it": "Ore di luce",
+       "en": "Light hours"
+      },
+      "testo": "{luci.ore|0}"
+     },
+     {
+      "etichetta": {
+       "it": "Sole",
+       "en": "Sun"
+      },
+      "testo": "{solare.prodotti|0} kWh"
+     },
+     {
+      "etichetta": {
+       "it": "Rete",
+       "en": "Grid"
+      },
+      "testo": "{consumi.totale|0} kWh"
+     },
+     {
+      "etichetta": {
+       "it": "Pioggia",
+       "en": "Rain"
+      },
+      "testo": "{meteo.pioggia|0} mm"
+     },
+     {
+      "etichetta": {
+       "it": "Aerei",
+       "en": "Planes"
+      },
+      "testo": "{aerei.voli.totale}"
+     },
+     {
+      "etichetta": {
+       "it": "Porte aperte",
+       "en": "Doors opened"
+      },
+      "testo": "{porte.aperture}"
+     },
+     {
+      "etichetta": "Frigate",
+      "testo": "{telecamere.persone}"
+     }
+    ]
+   },
+   {
+    "tipo": "riguarda",
+    "testo": {
+     "it": "Riguarda",
+     "en": "Replay"
+    }
+   }
+  ]
+ }
+]

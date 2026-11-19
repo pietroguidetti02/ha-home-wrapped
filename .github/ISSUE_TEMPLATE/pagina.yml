@@ -1,0 +1,17 @@
+name: 🎁 New story
+description: Propose a story (page) for everyone, or share one you made
+labels: [story]
+body:
+  - type: textarea
+    id: cosa
+    attributes:
+      label: What should the story show?
+      description: Which devices or integrations, which numbers, any fun comparison.
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: Page JSON (if you already made it)
+      description: See docs/PAGINE.md. Remove personal names.
+      render: json

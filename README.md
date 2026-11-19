@@ -1,0 +1,90 @@
+# Home Wrapped 🎁
+
+**Your Home Assistant year, told as animated stories — like Spotify Wrapped, but for your home.**
+
+Home Wrapped counts what happens in your home all year (lights, doors, automations, planes overhead, people
+detected by your cameras…) and turns it into a full-screen story with big rolling numbers, moving colors, a
+rotating neon 3D house and a smart-home "personality". It works on phones, tablets, PCs and TVs.
+
+<p align="center"><sub>Try it without installing anything: open <code>anteprima.html</code> from this repository in a browser (sample data).</sub></p>
+
+## Install
+
+1. In Home Assistant open **HACS**, search for **Home Wrapped** and download it.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Home Wrapped**.
+
+That's it: no Lovelace resource to add by hand. Now you can:
+
+- open **"Wrapped"** in the sidebar (or go to `/home-wrapped`): it opens full screen, like Spotify;
+- add the **Home Wrapped** card to any dashboard (a button that opens the stories);
+- on a TV or wall tablet, open `/home-wrapped?ciclo=1`: landscape layout, plays in a loop.
+
+<details><summary>Not in HACS yet / manual install</summary>
+
+HACS → ⋮ → Custom repositories → add this repository's URL as *Integration*. Or copy
+`custom_components/home_wrapped` into your `config/custom_components` folder and restart.
+</details>
+
+## The yearly notification
+
+**Configure → Yearly notification**: choose the day (default December 1st), the time and which `notify`
+services to use. Everyone gets "Your 2026 at home is ready 🎁"; tapping it in the Companion app opens the
+Wrapped full screen. It is sent once per year. To test it now, call the service `home_wrapped.invia_notifica`.
+
+## What it shows
+
+Each story appears only if your home has the data for it:
+
+| Story | Source |
+|---|---|
+| Automations: total runs, % at night, top 5 **with their description** | automations |
+| Lights: hours on, times switched, top rooms | `light` entities |
+| Neon house: a rotating 3D model glowing where the lights were on most | [NeonPlan 3D](https://github.com/mastershort/neonplan3d) floor plan if installed, otherwise your Areas |
+| Climate: hottest and coldest day, heating and A/C hours | outdoor temperature sensor, `climate` |
+| Solar: production, self-consumption ring, money and CO₂ saved, best day | Energy dashboard |
+| Consumption: kWh from the grid, month by month | Energy dashboard |
+| Weather: rain, wettest day, strongest gust | precipitation / wind sensors |
+| Planes over your home, record day, most seen airline | Flightradar24 integration |
+| Doors and windows, busiest day | door / window sensors |
+| Security: hours armed, triggers, busiest motion sensors | alarm panel, motion sensors |
+| Cameras: people, cars, animals | Frigate |
+| Internet: ads blocked, average speed | Pi-hole, Speedtest |
+| People: who stayed home the most | `person` |
+| TV & media: hours of playback | `media_player` |
+| Your smart home personality (Night Owl, Eco Hero, Sky Watcher…) and a summary card | all of the above |
+
+Sources found automatically can be changed in **Configure → Data sources**, and any story can be hidden in
+**Configure → Pages**.
+
+## Add your own stories
+
+Every story is a small JSON file, so you (or an AI) can add new ones without touching code:
+put a file in `/config/home_wrapped/pagine/` and it shows up next time. See **[docs/PAGINE.md](docs/PAGINE.md)**,
+which ends with a ready-to-use prompt for ChatGPT, Claude or Gemini.
+
+## How the data is collected (and privacy)
+
+- Home Assistant deletes single state changes after a few days (recorder `purge_keep_days`, default 10).
+  So Home Wrapped keeps **small yearly counters** of its own, in `.storage/home_wrapped.<year>`, from the day
+  you install it. The first year starts on that day (the intro story says so).
+- Energy, temperatures, rain, speed and other **long-term statistics** cover the whole year from day one.
+- Everything stays in your Home Assistant. The numbers are only available through Home Assistant's
+  authenticated websocket API (any logged-in user, including non-admin users such as a wall tablet).
+  The script file contains no data.
+- Heavy database reads run in the recorder's executor and are cached for an hour.
+
+## Card options
+
+```yaml
+type: custom:home-wrapped-card
+anno: 2026            # optional, default: current year (previous year until January 15)
+titolo: Our 2026      # optional
+pagine: []            # optional extra stories, see docs/PAGINE.md
+```
+
+## Development
+
+`src/core.js` (engine, card and panel) and `pagine/*/pagina.json` are the sources;
+`python build.py` generates `custom_components/home_wrapped/www/home-wrapped.js`, `pagine.json` and `anteprima.html`.
+`python tests/valida.py` checks the pages. CI runs HACS validation, hassfest and the page checks.

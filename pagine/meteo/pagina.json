@@ -1,0 +1,85 @@
+{
+  "id": "meteo",
+  "ordine": 60,
+  "nome": {
+    "it": "Meteo",
+    "en": "Weather"
+  },
+  "palette": [
+    "#14213d",
+    "#0b2e4a",
+    "#4ea8de",
+    "#5e60ce",
+    "#90e0ef"
+  ],
+  "icone": [
+    "drop",
+    "wind",
+    "fall"
+  ],
+  "richiede": [
+    "pioggia"
+  ],
+  "dati": {
+    "pioggia": {
+      "tipo": "statistica",
+      "fonte": "auto:pioggia",
+      "calcolo": "totale"
+    },
+    "bagnato": {
+      "tipo": "statistica",
+      "fonte": "auto:pioggia",
+      "calcolo": "giorno_max"
+    },
+    "vento": {
+      "tipo": "statistica",
+      "fonte": "auto:vento",
+      "calcolo": "max"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Meteo",
+        "en": "Weather"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "pioggia",
+      "unita": {
+        "it": "mm di pioggia",
+        "en": "mm of rain"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "testo": "{bagnato.valore|0} mm",
+          "etichetta": {
+            "it": "giorno più bagnato · {bagnato.giorno|data}",
+            "en": "wettest day · {bagnato.giorno|data}"
+          }
+        },
+        {
+          "valore": "vento",
+          "etichetta": {
+            "it": "raffica massima",
+            "en": "max gust"
+          },
+          "decimali": 0
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Una piscina profonda **{pioggia|x0.1|0} cm** sul tetto.",
+        "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof."
+      }
+    }
+  ]
+}

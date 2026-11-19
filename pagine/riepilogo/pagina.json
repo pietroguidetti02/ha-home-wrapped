@@ -1,0 +1,110 @@
+{
+  "id": "riepilogo",
+  "ordine": 99,
+  "durata": 15,
+  "nome": {
+    "it": "Riepilogo",
+    "en": "Summary"
+  },
+  "palette": [
+    "#111111",
+    "#2a2a2a",
+    "#1db0ff",
+    "#ff3fa4",
+    "#1ed760"
+  ],
+  "icone": [
+    "star",
+    "rise"
+  ],
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Il tuo {anno}",
+        "en": "Your {anno}"
+      }
+    },
+    {
+      "tipo": "riepilogo",
+      "voci": [
+        {
+          "largo": true,
+          "etichetta": {
+            "it": "Personalità",
+            "en": "Personality"
+          },
+          "testo": "{__persona}"
+        },
+        {
+          "largo": true,
+          "etichetta": {
+            "it": "Automazione top",
+            "en": "Top automation"
+          },
+          "testo": "{automazioni.auto.top.0.nome}"
+        },
+        {
+          "etichetta": {
+            "it": "Esecuzioni",
+            "en": "Runs"
+          },
+          "testo": "{automazioni.auto.totale}"
+        },
+        {
+          "etichetta": {
+            "it": "Ore di luce",
+            "en": "Light hours"
+          },
+          "testo": "{luci.ore|0}"
+        },
+        {
+          "etichetta": {
+            "it": "Sole",
+            "en": "Sun"
+          },
+          "testo": "{solare.prodotti|0} kWh"
+        },
+        {
+          "etichetta": {
+            "it": "Rete",
+            "en": "Grid"
+          },
+          "testo": "{consumi.totale|0} kWh"
+        },
+        {
+          "etichetta": {
+            "it": "Pioggia",
+            "en": "Rain"
+          },
+          "testo": "{meteo.pioggia|0} mm"
+        },
+        {
+          "etichetta": {
+            "it": "Aerei",
+            "en": "Planes"
+          },
+          "testo": "{aerei.voli.totale}"
+        },
+        {
+          "etichetta": {
+            "it": "Porte aperte",
+            "en": "Doors opened"
+          },
+          "testo": "{porte.aperture}"
+        },
+        {
+          "etichetta": "Frigate",
+          "testo": "{telecamere.persone}"
+        }
+      ]
+    },
+    {
+      "tipo": "riguarda",
+      "testo": {
+        "it": "Riguarda",
+        "en": "Replay"
+      }
+    }
+  ]
+}

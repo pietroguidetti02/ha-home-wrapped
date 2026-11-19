@@ -1,0 +1,39 @@
+name: 🐞 Bug
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: cosa
+    attributes:
+      label: What happened?
+      description: What you expected and what you saw instead. Screenshots help a lot.
+    validations:
+      required: true
+  - type: input
+    id: versione
+    attributes:
+      label: Home Wrapped version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.11.2"
+  - type: dropdown
+    id: dove
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Browser (desktop)
+        - Companion app (phone/tablet)
+        - TV / wall tablet
+        - Notification
+  - type: textarea
+    id: log
+    attributes:
+      label: Browser console or HA log
+      description: Lines mentioning home-wrapped / home_wrapped, if any.
+      render: text
