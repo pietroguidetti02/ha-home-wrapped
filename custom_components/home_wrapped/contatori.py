@@ -15,18 +15,20 @@ Tutto il resto avviene in callback sul loop (solo somme in dizionari, niente I/O
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, State, callback
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, DOMINI_CONTATI, MAX_VALORI_TOP, STATI_IGNORATI
 
 _LOGGER = logging.getLogger(__name__)
-SALVA_DOPO = 300  # secondi
+SALVA_OGNI = timedelta(minutes=5)   # salvataggio periodico dei contatori (se sono cambiati)
+BLOCCO_RECUPERO = 100               # entita' per ogni lettura dal recorder durante il recupero
 STATI_ATTIVI = {"on", "open", "opening", "home", "playing", "heat", "cool", "heat_cool", "unlocked", "triggered",
                 "cleaning", "mowing", "armed_home", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass"}
 DOMINI_AZIONI = {"light", "switch", "cover", "lock", "climate", "media_player", "fan", "alarm_control_panel"}
@@ -55,6 +57,21 @@ def _aggiungi_secondi(e: dict, stato: str, da: datetime, a: datetime) -> None:
         fine = min(a, prossimo)
         sm[loc.month - 1] = round(sm[loc.month - 1] + (fine - t).total_seconds())
         t = fine
+
+
+def unisci(dest: dict, parziale: dict) -> None:
+    """Somma i contatori di "parziale" (recupero dal recorder) in "dest" (quelli in diretta)."""
+    for eid, e in parziale.get("e", {}).items():
+        d = dest["e"].setdefault(eid, {"n": {}, "s": {}, "g": {}})
+        for campo in ("n", "s", "g"):
+            for k, v in e.get(campo, {}).items():
+                d[campo][k] = d[campo].get(k, 0) + v
+        for stato, mesi in e.get("sm", {}).items():
+            dm = d.setdefault("sm", {}).setdefault(stato, [0] * 12)
+            for i, v in enumerate(mesi):
+                dm[i] += v
+        if (t := e.get("tardi")) and t["m"] > d.get("tardi", {}).get("m", 0):
+            d["tardi"] = t
 
 
 def registra(dati: dict, anno: int, eid: str, vecchio: str | None, vecchio_da: datetime | None,
@@ -92,6 +109,7 @@ class Contatori:
         self.campi_top: dict[str, set[str]] = {}
         self._annulla: list = []
         self._nuovo = False
+        self._sporco = False
 
     def _vuoto(self) -> dict:
         return {"dal": dt_util.utcnow().isoformat(), "e": {}, "a": {}, "v": {}, "u": {}}
@@ -106,6 +124,7 @@ class Contatori:
         for tipo in self.eventi:
             self._annulla.append(bus.async_listen(tipo, self._evento))
         self._annulla.append(bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE, self._salva_subito))
+        self._annulla.append(async_track_time_interval(self.hass, self._salva_periodico, SALVA_OGNI))
         if self._nuovo:
             self.hass.async_create_background_task(self.async_recupera(), f"{DOMAIN}_recupero")
 
@@ -124,48 +143,64 @@ class Contatori:
         self.anno = anno
         self.store = Store(self.hass, 1, f"{DOMAIN}.{anno}")
         caricati = await self.store.async_load()
-        self._nuovo = caricati is None
+        self._nuovo = caricati is None or not caricati.get("recupero_fatto")
         self.dati = caricati or self._vuoto()
 
     async def async_recupera(self) -> None:
-        """Primo avvio dell'anno: rilegge dal recorder i cambi di stato ancora presenti (di solito gli ultimi 10 giorni)
-        e li somma ai contatori. Gira nell'executor del recorder; gli eventi in diretta nel frattempo restano validi
-        perche' il recupero si ferma all'istante in cui e' partito."""
+        """Primo avvio dell'anno: rilegge dal recorder i cambi di stato ancora presenti (di solito gli ultimi 10 giorni,
+        anche milioni di righe) e li somma ai contatori. Lettura E conteggio girano nell'executor del recorder, a blocchi
+        di BLOCCO_RECUPERO entita'; sul loop resta solo la somma dei risultati (unisci). Gli eventi in diretta restano
+        validi perche' il recupero si ferma all'istante in cui e' partito."""
         try:
             from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415
         except ImportError:
             return
-        fine = dt_util.utcnow()
+        # fino a quando e' partito il conteggio in diretta: cosi' niente viene contato due volte
+        fine = dt_util.parse_datetime(self.dati.get("dal", "")) or dt_util.utcnow()
         inizio = _inizio_anno(self.anno)
+        anno = self.anno
         ids = [s.entity_id for s in self.hass.states.async_all() if s.domain in DOMINI_CONTATI]
-        if not ids:
-            return
 
-        def leggi():
-            return history.get_significant_states(self.hass, inizio, fine, ids, significant_changes_only=False,
-                                                  minimal_response=False, no_attributes=True)
+        def lavora(blocco: list[str]) -> tuple[dict, int, datetime]:
+            storico = history.get_significant_states(self.hass, inizio, fine, blocco, significant_changes_only=False,
+                                                     minimal_response=True, no_attributes=True)
+            parziale: dict = {"e": {}, "u": {}}
+            n, primo = 0, fine
+            for eid, stati in storico.items():
+                prec = None
+                for st in stati:  # minimal_response: il primo e' uno State, gli altri dei dict
+                    if isinstance(st, State):
+                        stato, quando = st.state, st.last_changed
+                    else:
+                        stato = st.get("state")
+                        quando = dt_util.parse_datetime(st.get("last_changed") or "") or None
+                    if quando is None or stato is None:
+                        continue
+                    primo = min(primo, quando)
+                    if prec is not None:
+                        registra(parziale, anno, eid, prec[0], prec[1], stato, quando)
+                        n += 1
+                    prec = (stato, quando)
+            return parziale, n, primo
 
-        try:
-            storico = await get_instance(self.hass).async_add_executor_job(leggi)
-        except Exception:  # noqa: BLE001 - il recupero e' un di piu': se fallisce si parte da oggi
-            _LOGGER.exception("Recupero dal recorder non riuscito")
-            return
         recuperati, primo = 0, fine
-        for eid, stati in storico.items():
-            prec: State | None = None
-            for st in stati:
-                if not isinstance(st, State):
-                    continue
-                primo = min(primo, st.last_changed)
-                if prec is not None:
-                    registra(self.dati, self.anno, eid, prec.state, prec.last_changed, st.state, st.last_changed)
-                    recuperati += 1
-                prec = st
-            # il tempo dall'ultimo stato storico a "fine" lo conta gia' la diretta (secondi_in_corso / prossimo cambio)
+        istanza = get_instance(self.hass)
+        for i in range(0, len(ids), BLOCCO_RECUPERO):
+            try:
+                parziale, n, p = await istanza.async_add_executor_job(lavora, ids[i:i + BLOCCO_RECUPERO])
+            except Exception:  # noqa: BLE001 - il recupero e' un di piu': se fallisce si parte da oggi
+                _LOGGER.exception("Recupero dal recorder non riuscito")
+                return
+            if anno != self.anno:
+                return  # e' cambiato l'anno nel frattempo
+            unisci(self.dati, parziale)
+            recuperati += n
+            primo = min(primo, p)
         if recuperati:
             self.dati["dal"] = min(dt_util.parse_datetime(self.dati["dal"]) or fine, primo).isoformat()
             self.dati["recuperati"] = recuperati
-            self.store.async_delay_save(lambda: self.dati, 0)
+        self.dati["recupero_fatto"] = True
+        self.store.async_delay_save(lambda: self.dati, 0)
         _LOGGER.info("Home Wrapped: recuperati %s cambi di stato dal recorder (dal %s)", recuperati, self.dati["dal"])
 
     async def async_ferma(self) -> None:
@@ -180,6 +215,12 @@ class Contatori:
         if anno == self.anno:
             return self.dati
         return await Store(self.hass, 1, f"{DOMAIN}.{anno}").async_load() or {}
+
+    @callback
+    def _salva_periodico(self, _ora: datetime) -> None:
+        if self._sporco and self.store is not None:
+            self._sporco = False
+            self.store.async_delay_save(lambda: self.dati, 0)
 
     @callback
     def _salva_subito(self, _event: Event) -> None:
@@ -208,7 +249,7 @@ class Contatori:
         utente = nuovo.context.user_id if nuovo.context and not nuovo.context.parent_id else None
         registra(self.dati, self.anno, event.data["entity_id"], vecchio.state if vecchio else None,
                  vecchio.last_changed if vecchio else None, nuovo.state, nuovo.last_changed, utente)
-        self.store.async_delay_save(lambda: self.dati, SALVA_DOPO)
+        self._sporco = True
 
     @callback
     def _automazione(self, event: Event) -> None:
@@ -222,7 +263,7 @@ class Contatori:
         a["h"][dt_util.as_local(event.time_fired).hour] += 1
         g = _giorno(event.time_fired)
         a["g"][g] = a["g"].get(g, 0) + 1
-        self.store.async_delay_save(lambda: self.dati, SALVA_DOPO)
+        self._sporco = True
 
     @callback
     def _evento(self, event: Event) -> None:
@@ -240,7 +281,7 @@ class Contatori:
             valore = str(valore)[:60]
             if valore in top or len(top) < MAX_VALORI_TOP:
                 top[valore] = top.get(valore, 0) + 1
-        self.store.async_delay_save(lambda: self.dati, SALVA_DOPO)
+        self._sporco = True
 
     def secondi_in_corso(self, entity_id: str, stato: str) -> float:
         """Tempo nello stato attuale non ancora registrato (l'entita' e' ancora in quello stato)."""
