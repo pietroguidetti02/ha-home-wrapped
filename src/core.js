@@ -672,7 +672,9 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       caricaFont();
       const it = this.lang === "it";
-      const titolo = this.config.titolo || (it ? `Il tuo ${this.anno} in casa` : `Your ${this.anno} at home`);
+      const m = this.config.mese === "precedente" ? ((new Date().getMonth() + 11) % 12) + 1 : +this.config.mese || null;
+      const nomeM = m ? new Date(2001, m - 1, 1).toLocaleDateString(it ? "it-IT" : "en", { month: "long" }) : "";
+      const titolo = this.config.titolo || (m ? (it ? `Il tuo ${nomeM} in casa` : `Your ${nomeM} at home`) : (it ? `Il tuo ${this.anno} in casa` : `Your ${this.anno} at home`));
       this.shadowRoot.innerHTML = `<style>
         :host{display:block}
         button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;border-radius:var(--ha-card-border-radius,16px);cursor:pointer;color:#fff;
