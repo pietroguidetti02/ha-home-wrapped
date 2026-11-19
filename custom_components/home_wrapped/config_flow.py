@@ -111,10 +111,11 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         """Entita' da usare al posto della scelta automatica (vuoto = automatico)."""
         o = self._opz()
         if user_input is not None:
+            o["meteo_storico"] = user_input.pop("meteo_storico", False)
             o["fonti"] = {k: v for k, v in user_input.items() if v}
             return await self.async_step_init()
         fonti = o.get("fonti", {})
-        schema = {}
+        schema = {vol.Required("meteo_storico", default=o.get("meteo_storico", False)): selector.BooleanSelector()}
         for chiave in FONTI_CONFIGURABILI:
             campo = vol.Optional(chiave, description={"suggested_value": fonti.get(chiave)})
             schema[campo] = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
@@ -126,6 +127,8 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         lingua = "it" if (self.hass.config.language or "").startswith("it") else "en"
         if user_input is not None:
             o["pagine_spente"] = user_input.get("pagine_spente", [])
+            o["escludi_tecniche"] = user_input.get("escludi_tecniche", True)
+            o["automazioni_escluse"] = user_input.get("automazioni_escluse", [])
             return await self.async_step_init()
 
         def nome(p: dict) -> str:
@@ -136,6 +139,9 @@ class HomeWrappedOptionsFlow(OptionsFlow):
             vol.Optional("pagine_spente", default=o.get("pagine_spente", [])): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=[{"value": p["id"], "label": nome(p)} for p in incluse],
                                               multiple=True, mode=selector.SelectSelectorMode.LIST)),
+            vol.Required("escludi_tecniche", default=o.get("escludi_tecniche", True)): selector.BooleanSelector(),
+            vol.Optional("automazioni_escluse", default=o.get("automazioni_escluse", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="automation", multiple=True)),
         })
         return self.async_show_form(step_id="pagine", data_schema=schema)
 

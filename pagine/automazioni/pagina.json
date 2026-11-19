@@ -54,6 +54,14 @@
         "it": "**{auto.quante}** automazioni hanno lavorato per te. Il **{auto.notte_pct}%** delle esecuzioni è avvenuto di notte.",
         "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night."
       }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 1.4,
+      "testo": {
+        "it": "Non contate {auto.escluse} automazioni «tecniche» o escluse da te.",
+        "en": "{auto.escluse} «technical» or excluded automations are not counted."
+      }
     }
   ]
 }

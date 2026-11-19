@@ -16,7 +16,7 @@
         "title": "Home Wrapped",
         "menu_options": {
           "fonti": "Fonti dei dati",
-          "pagine": "Pagine da nascondere",
+          "pagine": "Pagine e automazioni da nascondere",
           "salva": "Salva e chiudi",
           "notifica": "Notifica annuale",
           "aspetto": "Aspetto",
@@ -25,7 +25,7 @@
       },
       "fonti": {
         "title": "Fonti dei dati",
-        "description": "Lascia vuoto per la scelta automatica.",
+        "description": "Lascia vuoto per la scelta automatica. Open-Meteo: archivio meteo gratuito; riceve solo la posizione della casa arrotondata a circa 1 km.",
         "data": {
           "pioggia": "Pioggia (precipitazioni totali)",
           "temp_esterna": "Temperatura esterna",
@@ -33,14 +33,17 @@
           "pihole_bloccati": "Pi-hole: pubblicità bloccate oggi",
           "pihole_percento": "Pi-hole: % bloccate",
           "velocita_download": "Velocità internet in download",
-          "velocita_upload": "Velocità internet in upload"
+          "velocita_upload": "Velocità internet in upload",
+          "meteo_storico": "Completa il meteo con Open-Meteo (giorni senza dati in HA)"
         }
       },
       "pagine": {
-        "title": "Pagine",
+        "title": "Pagine e automazioni",
         "description": "Le pagine senza dati spariscono da sole: qui puoi nascondere anche le altre.",
         "data": {
-          "pagine_spente": "Pagine nascoste"
+          "pagine_spente": "Pagine nascoste",
+          "escludi_tecniche": "Escludi le automazioni «tecniche» (più di 100 esecuzioni al giorno)",
+          "automazioni_escluse": "Automazioni da escludere"
         }
       },
       "notifica": {

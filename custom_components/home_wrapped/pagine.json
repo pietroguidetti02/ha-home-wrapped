@@ -112,6 +112,14 @@
      "it": "**{auto.quante}** automazioni hanno lavorato per te. Il **{auto.notte_pct}%** delle esecuzioni è avvenuto di notte.",
      "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night."
     }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 1.4,
+    "testo": {
+     "it": "Non contate {auto.escluse} automazioni «tecniche» o escluse da te.",
+     "en": "{auto.escluse} «technical» or excluded automations are not counted."
+    }
    }
   ]
  },
@@ -391,6 +399,14 @@
       "decimali": 0
      }
     ]
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 2.8,
+    "testo": {
+     "it": "Meteo storico: {fonte_meteo}",
+     "en": "Weather history: {fonte_meteo}"
+    }
    }
   ]
  },
@@ -459,6 +475,14 @@
     "testo": {
      "it": "La fascia chiara va dalla minima alla massima di ogni giorno.",
      "en": "The light band goes from each day's low to its high."
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 2.8,
+    "testo": {
+     "it": "Meteo storico: {fonte_meteo}",
+     "en": "Weather history: {fonte_meteo}"
     }
    }
   ]
@@ -900,6 +924,14 @@
     "testo": {
      "it": "Una piscina profonda **{pioggia|x0.1|0} cm** sul tetto.",
      "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof."
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 2.8,
+    "testo": {
+     "it": "Meteo storico: {fonte_meteo}",
+     "en": "Weather history: {fonte_meteo}"
     }
    }
   ]

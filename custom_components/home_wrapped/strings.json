@@ -16,7 +16,7 @@
         "title": "Home Wrapped",
         "menu_options": {
           "fonti": "Data sources",
-          "pagine": "Pages to hide",
+          "pagine": "Pages and automations to hide",
           "salva": "Save and close",
           "notifica": "Yearly notification",
           "aspetto": "Appearance",
@@ -25,7 +25,7 @@
       },
       "fonti": {
         "title": "Data sources",
-        "description": "Leave empty for automatic detection.",
+        "description": "Leave empty for automatic detection. Open-Meteo: free weather archive; it only receives your home location rounded to about 1 km.",
         "data": {
           "pioggia": "Rain (total precipitation)",
           "temp_esterna": "Outdoor temperature",
@@ -33,14 +33,17 @@
           "pihole_bloccati": "Pi-hole: ads blocked today",
           "pihole_percento": "Pi-hole: % blocked",
           "velocita_download": "Internet download speed",
-          "velocita_upload": "Internet upload speed"
+          "velocita_upload": "Internet upload speed",
+          "meteo_storico": "Fill weather gaps with Open-Meteo (days without HA data)"
         }
       },
       "pagine": {
-        "title": "Pages",
+        "title": "Pages and automations",
         "description": "Pages without data disappear on their own: here you can hide others too.",
         "data": {
-          "pagine_spente": "Hidden pages"
+          "pagine_spente": "Hidden pages",
+          "escludi_tecniche": "Exclude «technical» automations (more than 100 runs a day)",
+          "automazioni_escluse": "Automations to exclude"
         }
       },
       "notifica": {

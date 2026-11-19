@@ -92,6 +92,14 @@
           "decimali": 0
         }
       ]
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 2.8,
+      "testo": {
+        "it": "Meteo storico: {fonte_meteo}",
+        "en": "Weather history: {fonte_meteo}"
+      }
     }
   ]
 }

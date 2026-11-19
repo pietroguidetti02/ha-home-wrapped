@@ -64,6 +64,14 @@
         "it": "La fascia chiara va dalla minima alla massima di ogni giorno.",
         "en": "The light band goes from each day's low to its high."
       }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 2.8,
+      "testo": {
+        "it": "Meteo storico: {fonte_meteo}",
+        "en": "Weather history: {fonte_meteo}"
+      }
     }
   ]
 }

@@ -44,6 +44,7 @@ from homeassistant.helpers import area_registry as ar, device_registry as dr, en
 from homeassistant.util import dt as dt_util
 
 from .const import AUTO, CACHE_SECONDI
+from .openmeteo import ATTRIBUZIONE, META as META_OM, PSEUDO as PSEUDO_OM, OpenMeteo
 from .contatori import STATI_ATTIVI, Contatori
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,6 +56,7 @@ class Raccolta:
         self.contatori = contatori
         self.opzioni: dict = {}
         self._cache: dict[str, tuple[float, dict]] = {}
+        self.openmeteo = OpenMeteo(hass)
 
     def svuota_cache(self) -> None:
         self._cache.clear()
@@ -302,8 +304,17 @@ class Raccolta:
             a, m = anno - 1, None
         else:
             a, m = (anno, mese - 1) if mese > 1 else (anno - 1, 12)
+        # periodo in corso: si confronta lo STESSO tratto (es. 1 gen - 19 nov) del periodo prima, non quello intero
+        ora = dt_util.now()
+        taglio = None
+        if anno == ora.year and (not mese or mese == ora.month):
+            if not mese:
+                taglio = ora.replace(year=a, day=28) if (ora.month, ora.day) == (2, 29) else ora.replace(year=a)
+            else:  # stessi giorni dall'inizio del mese prima
+                inizio_ora = ora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                taglio = inizio_ora.replace(year=a, month=m) + (ora - inizio_ora)
         try:
-            vecchi = (await self._calcola(a, prec, m))["valori"]
+            vecchi = (await self._calcola(a, prec, m, taglio))["valori"]
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Confronto con il periodo precedente non riuscito")
             return
@@ -314,14 +325,14 @@ class Raccolta:
                     valori[pid][f"{k}_prec"] = v0
                     valori[pid][f"{k}_var"] = round((v1 - v0) / abs(v0) * 100)
 
-    async def _calcola(self, anno: int, pagine: list[dict], mese: int | None = None) -> dict:
+    async def _calcola(self, anno: int, pagine: list[dict], mese: int | None = None, taglio: datetime | None = None) -> dict:
         tz = dt_util.get_default_time_zone()
         inizio = datetime(anno, mese or 1, 1, tzinfo=tz)
         if not mese or mese == 12:
             fine_periodo = datetime(anno + 1, 1, 1, tzinfo=tz)
         else:
             fine_periodo = datetime(anno, mese + 1, 1, tzinfo=tz)
-        fine = min(fine_periodo, dt_util.now())
+        fine = min(fine_periodo, dt_util.now(), taglio or fine_periodo)
         c = await self.contatori.async_anno(anno)
         energia = await self._energia()
         fonti: dict[tuple[str, str], list[str]] = {}
@@ -342,6 +353,9 @@ class Raccolta:
         except Exception:  # noqa: BLE001 - un errore del recorder non deve rompere tutto il Wrapped
             _LOGGER.exception("Lettura statistiche fallita")
             meta, mesi, giorni, ore = {}, {}, {}, {}
+        usa_om: set[str] = set()
+        if self.opzioni.get("meteo_storico"):
+            await self._aggiungi_openmeteo(pagine, fonti, meta, mesi, giorni, anno, mese, usa_om, fine)
 
         valori: dict[str, dict] = {}
         regole_personalita: list[tuple[str, str, dict]] = []
@@ -369,6 +383,8 @@ class Raccolta:
                 valori[pid][k] = None
         for pid, k, d in regole_personalita:
             valori[pid][k] = self._personalita(d, valori)
+        for pid in usa_om:
+            valori.setdefault(pid, {})["fonte_meteo"] = ATTRIBUZIONE
         diagnosi = {}
         for p in pagine:
             diagnosi[p["id"]] = {
@@ -377,6 +393,43 @@ class Raccolta:
             }
         return {"anno": anno, "mese": mese, "dal": c.get("dal"), "recuperati": c.get("recuperati"),
                 "valori": valori, "diagnosi": diagnosi}
+
+    async def _aggiungi_openmeteo(self, pagine, fonti, meta, mesi, giorni, anno, mese, usa_om: set[str], fine) -> None:
+        """Per i dati "auto:temp_esterna / pioggia / vento" aggiunge una pseudo-statistica Open-Meteo che copre
+        SOLO i giorni senza dati di Home Assistant (anche le righe mensili, ricavate dai giorni)."""
+        serve = [(p["id"], k, PSEUDO_OM[d["fonte"][5:]]) for p in pagine for k, d in (p.get("dati") or {}).items()
+                 if d.get("tipo") == "statistica" and isinstance(d.get("fonte"), str) and d["fonte"][5:] in PSEUDO_OM
+                 and d["fonte"].startswith("auto:")]
+        if not serve:
+            return
+        om = await self.openmeteo.async_giorni(anno)
+        if not om:
+            return
+        tz = dt_util.get_default_time_zone()
+        for pid, k, pseudo in serve:
+            veri = [i for i in fonti[(pid, k)] if i in meta]
+            coperti = {dt_util.as_local(dt_util.utc_from_timestamp(r["start"])).date() for i in veri for r in giorni.get(i, [])}
+            righe = []
+            for ts, r in om.get(pseudo, []):
+                g = datetime.fromtimestamp(ts, tz).date()
+                if g in coperti or (mese and g.month != mese) or ts >= fine.timestamp():
+                    continue
+                righe.append(r)
+            if not righe:
+                continue
+            nome = f"{pseudo}:{pid}:{k}"  # una pseudo-statistica per dato (i giorni scoperti cambiano da dato a dato)
+            meta[nome] = META_OM[pseudo]
+            giorni[nome] = righe
+            per_mese: dict[int, dict] = {}
+            for r in righe:
+                m = datetime.fromtimestamp(r["start"], tz).month
+                x = per_mese.setdefault(m, {"start": datetime(anno, m, 1, tzinfo=tz).timestamp(), "change": 0.0, "_s": 0.0, "_n": 0})
+                x["change"] += r.get("change") or 0
+                x["_s"] += r.get("mean") or 0
+                x["_n"] += 1
+            mesi[nome] = [{"start": x["start"], "change": x["change"], "mean": x["_s"] / x["_n"]} for x in per_mese.values()]
+            fonti[(pid, k)] = veri + [nome]
+            usa_om.add(pid)
 
     async def _energia(self) -> dict[str, list[str]]:
         """Statistiche scelte nel pannello Energia: energia:rete, energia:solare, energia:immessa."""
@@ -490,8 +543,18 @@ class Raccolta:
         _LOGGER.warning("Tipo di dato sconosciuto: %s", tipo)
         return None
 
+    def _tecniche(self, a: dict) -> set[str]:
+        """Automazioni "di servizio": in media piu' di 100 esecuzioni al giorno (keepalive, registra movimento,
+        foto ogni minuto...). Non sono "vita di casa": fuori da totale e classifica se l'opzione e' accesa (predefinito)."""
+        if not self.opzioni.get("escludi_tecniche", True):
+            return set()
+        return {eid for eid, x in a.items() if x.get("g") and x["n"] / max(1, len(x["g"])) > 100}
+
     def _automazioni(self, c: dict, n: int, notte: list[int], mese: int | None = None) -> dict | None:
         a = c.get("a", {})
+        fuori = set(self.opzioni.get("automazioni_escluse", [])) | self._tecniche(a)
+        escluse = len([eid for eid in fuori if eid in a])
+        a = {eid: x for eid, x in a.items() if eid not in fuori}
         if mese:  # nel mese: esecuzioni dai contatori giornalieri, niente percentuale notturna (e' solo annuale)
             a = {k: {"n": sum(v for g, v in x.get("g", {}).items() if int(g[:2]) == mese), "h": [0] * 24} for k, x in a.items()}
             a = {k: x for k, x in a.items() if x["n"]}
@@ -506,7 +569,7 @@ class Raccolta:
             top.append({"nome": self._nome(eid), "valore": x["n"], "descrizione": self._descrizione(eid)})
         notte_pct = (round(di_notte / totale * 100) if totale else 0) if not mese else None
         return {"totale": totale, "quante": len(self.hass.states.async_entity_ids("automation")),
-                "notte_pct": notte_pct, "top": top}
+                "notte_pct": notte_pct, "top": top, "escluse": escluse or None}
 
     def _giorno_strano(self, c: dict, mese: int | None) -> dict | None:
         """Il giorno con l'attivita' piu' lontana dalla media (somma degli ingressi negli stati attivi di tutte
