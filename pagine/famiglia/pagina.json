@@ -1,0 +1,75 @@
+{
+  "id": "famiglia",
+  "ordine": 91,
+  "privacy": true,
+  "nome": {
+    "it": "Chi fa cosa in famiglia",
+    "en": "Who does what"
+  },
+  "palette": [
+    "#3b1d00",
+    "#2a0b3a",
+    "#ff9f1c",
+    "#ff3fa4",
+    "#ffe066"
+  ],
+  "icone": [
+    "user",
+    "heart",
+    "rise"
+  ],
+  "richiede_uno": [
+    "azioni",
+    "rientri"
+  ],
+  "dati": {
+    "azioni": {
+      "tipo": "azioni_persone",
+      "domini": [
+        "light",
+        "switch",
+        "cover"
+      ]
+    },
+    "rientri": {
+      "tipo": "rientri"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "In famiglia",
+        "en": "In the family"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "{azioni.0.nome} non sta mai fermo",
+        "en": "{azioni.0.nome} never sits still"
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "azioni",
+      "n": 4
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 1.2,
+      "testo": {
+        "it": "Rientro più tardi: **{rientri.0.nome}** alle **{rientri.0.ora}** il {rientri.0.giorno|data}.",
+        "en": "Latest homecoming: **{rientri.0.nome}** at **{rientri.0.ora}** on {rientri.0.giorno|data}."
+      }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 1.6,
+      "testo": {
+        "it": "Contano solo le azioni fatte a mano dall'app o dalla dashboard.",
+        "en": "Only manual actions from the app or dashboard count."
+      }
+    }
+  ]
+}

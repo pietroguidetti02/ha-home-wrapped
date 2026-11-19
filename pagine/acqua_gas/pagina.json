@@ -1,0 +1,87 @@
+{
+  "id": "acqua_gas",
+  "ordine": 57,
+  "nome": {
+    "it": "Acqua e gas",
+    "en": "Water and gas"
+  },
+  "palette": [
+    "#04263f",
+    "#2a1600",
+    "#2ec4ff",
+    "#ff8a00",
+    "#90e0ef"
+  ],
+  "icone": [
+    "drop",
+    "flame",
+    "rise"
+  ],
+  "richiede_uno": [
+    "acqua",
+    "gas"
+  ],
+  "dati": {
+    "acqua": {
+      "tipo": "statistica",
+      "fonte": "energia:acqua",
+      "calcolo": "totale",
+      "confronto": true
+    },
+    "gas": {
+      "tipo": "statistica",
+      "fonte": "energia:gas",
+      "calcolo": "totale",
+      "confronto": true
+    },
+    "acqua_giorni": {
+      "tipo": "statistica",
+      "fonte": "energia:acqua",
+      "calcolo": "giorni"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Acqua e gas",
+        "en": "Water and gas"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "acqua",
+          "etichetta": {
+            "it": "acqua (unità del contatore)",
+            "en": "water (meter units)"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "gas",
+          "etichetta": {
+            "it": "gas (unità del contatore)",
+            "en": "gas (meter units)"
+          },
+          "decimali": 0
+        }
+      ]
+    },
+    {
+      "tipo": "variazione",
+      "valore": "acqua",
+      "meglio": "meno"
+    },
+    {
+      "tipo": "andamento",
+      "valore": "acqua_giorni",
+      "etichetta_max": {
+        "it": "picco",
+        "en": "peak"
+      },
+      "decimali": 0
+    }
+  ]
+}

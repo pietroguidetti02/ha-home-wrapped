@@ -21,8 +21,8 @@
     {
       "tipo": "etichetta",
       "testo": {
-        "it": "Il tuo {anno}",
-        "en": "Your {anno}"
+        "it": "Il tuo {periodo}",
+        "en": "Your {periodo}"
       }
     },
     {
@@ -98,6 +98,13 @@
           "testo": "{telecamere.persone}"
         }
       ]
+    },
+    {
+      "tipo": "condividi",
+      "testo": {
+        "it": "Condividi",
+        "en": "Share"
+      }
     },
     {
       "tipo": "riguarda",

@@ -14,8 +14,15 @@ Tipi di dato (documentati anche in docs/PAGINE.md, che e' quello da dare a un'AI
   persone        percentuale di tempo a casa per persona
   pianta         stanze (da NeonPlan 3D se c'e', altrimenti le Aree) con le ore di luce accesa
   stato          stato attuale o attributo di un'entita'
+  giorno_strano  il giorno piu' "fuori dal normale" (attivita' totale rispetto alla media) e chi l'ha causato
+  azioni_persone chi ha fatto piu' azioni A MANO (luci, tapparelle...) dall'app o dalla dashboard
+  rientri        il rientro a casa piu' tardivo (dopo le 20) di ogni persona
   formula        conto tra altri valori, es. "(prodotti - immessa) / prodotti * 100" (solo numeri, + - * / e parentesi)
   personalita    sceglie una "personalita'" dalle regole, guardando i valori delle altre pagine
+
+Periodo: anno intero, oppure un mese (mese=1..12) per il riepilogo mensile. In un mese i conteggi vengono dai
+contatori giornalieri "g" (ingressi negli stati attivi) e le ore dai secondi per mese "sm".
+Confronto: un dato con "confronto": true viene calcolato anche per l'anno (o mese) prima -> <dato>_prec e <dato>_var (%).
 
 Le query al database girano nell'executor del recorder (mai sul loop) e il risultato resta in cache un'ora.
 """
@@ -110,16 +117,17 @@ class Raccolta:
         return out
 
     # ---------- statistiche a lungo termine ----------
-    async def _statistiche(self, ids: set[str], inizio: datetime, fine: datetime) -> tuple[dict, dict, dict]:
+    async def _statistiche(self, ids: set[str], inizio: datetime, fine: datetime, orarie: set[str] | None = None):
         if not ids:
-            return {}, {}, {}
+            return {}, {}, {}, {}
 
         def leggi():
             meta = get_metadata(self.hass, statistic_ids=ids)
             tipi = {"change", "max", "min", "mean"}
             mesi = statistics_during_period(self.hass, inizio, fine, ids, "month", None, tipi)
             giorni = statistics_during_period(self.hass, inizio, fine, ids, "day", None, tipi)
-            return meta, mesi, giorni
+            ore = statistics_during_period(self.hass, inizio, fine, orarie, "hour", None, {"mean", "max"}) if orarie else {}
+            return meta, mesi, giorni, ore
 
         return await get_instance(self.hass).async_add_executor_job(leggi)
 
@@ -128,12 +136,16 @@ class Raccolta:
         m = meta.get(sid)
         return bool(m and m[1].get("has_sum"))
 
-    def _statistica(self, d: dict, ids: list[str], meta, mesi, giorni) -> Any:
+    def _statistica(self, d: dict, ids: list[str], meta, mesi, giorni, ore, inizio: datetime, mese: int | None) -> Any:
         calcolo = d.get("calcolo", "totale")
         ids = [i for i in ids if i in meta]
         if not ids:
             return None
         somma = all(self._ha_somma(meta, i) for i in ids)
+        if calcolo == "cicli":
+            return self._cicli(ids, ore, float(d.get("soglia", 100)))
+        if calcolo == "mesi" and mese:
+            return None
         if calcolo in ("totale", "mesi"):
             per_mese = [0.0] * 12
             trovato = False
@@ -154,7 +166,11 @@ class Raccolta:
         if not righe:
             return None
         if calcolo in ("giorni", "fascia_giorni"):
-            return self._serie(righe, somma, calcolo == "fascia_giorni", len(ids))
+            if mese:
+                lunghezza = ((inizio.replace(year=inizio.year + 1, month=1) if mese == 12 else inizio.replace(month=mese + 1)) - inizio).days
+            else:
+                lunghezza = 366
+            return self._serie(righe, somma, calcolo == "fascia_giorni", inizio.date(), lunghezza)
         if calcolo == "somma_max_giornalieri":
             return round(sum(r.get("max") or 0 for _, r in righe))
         if calcolo == "media":
@@ -171,13 +187,32 @@ class Raccolta:
         return {"valore": round(scelta[1], 1), "giorno": f"{giorno.month:02d}{giorno.day:02d}"}
 
     @staticmethod
-    def _serie(righe, somma: bool, fascia: bool, quanti: int):
-        """Un valore per giorno dell'anno (indice 0 = 1 gennaio), None dove manca il dato.
+    def _cicli(ids: list[str], ore: dict, soglia: float) -> int | None:
+        """Cicli di un elettrodomestico da un sensore di potenza (W): conta le ore sopra soglia che arrivano
+        dopo un'ora sotto soglia (gli inizi dei lavaggi)."""
+        cicli, trovato = 0, False
+        for sid in ids:
+            prima = False
+            for r in ore.get(sid, []):
+                v = r.get("max") if r.get("max") is not None else r.get("mean")
+                if v is None:
+                    continue
+                trovato = True
+                sopra = v >= soglia
+                if sopra and not prima:
+                    cicli += 1
+                prima = sopra
+        return cicli if trovato and cicli else None
+
+    @staticmethod
+    def _serie(righe, somma: bool, fascia: bool, primo_giorno, n: int):
+        """Un valore per giorno del periodo (indice 0 = primo giorno), None dove manca il dato.
         Contatori (energia): somma dei 'change' di tutte le fonti. Misure (temperature): media, o min/media/max."""
-        n = 366
         tot, minimi, massimi, conta = [None] * n, [None] * n, [None] * n, [0] * n
         for t, r in righe:
-            g = dt_util.as_local(dt_util.utc_from_timestamp(t)).timetuple().tm_yday - 1
+            g = (dt_util.as_local(dt_util.utc_from_timestamp(t)).date() - primo_giorno).days
+            if not 0 <= g < n:
+                continue
             v = r.get("change") if somma else r.get("mean")
             if v is None:
                 continue
@@ -199,19 +234,36 @@ class Raccolta:
         return arrotonda(tot)
 
     # ---------- contatori ----------
-    def _conta(self, c: dict, eid: str, stato: str, misura: str) -> float:
+    @staticmethod
+    def _ok(valore: str, stato) -> bool:
+        return any(fnmatch(valore, s) for s in (stato if isinstance(stato, list) else [stato]))
+
+    def _conta(self, c: dict, eid: str, stato, misura: str, mese: int | None = None) -> float:
         e = c.get("e", {}).get(eid)
         tot = 0.0
         if misura == "conteggio":
-            if e:
-                tot = sum(v for k, v in e["n"].items() if fnmatch(k, stato))
+            if e and mese:  # in un mese: ingressi negli stati attivi giorno per giorno
+                tot = sum(n for g, n in e["g"].items() if int(g[:2]) == mese)
+            elif e:
+                tot = sum(v for k, v in e["n"].items() if self._ok(k, stato))
             return tot
-        if e:
-            tot = sum(v for k, v in e["s"].items() if fnmatch(k, stato))
+        if e and mese:
+            tot = sum(v[mese - 1] for k, v in e.get("sm", {}).items() if self._ok(k, stato))
+        elif e:
+            tot = sum(v for k, v in e["s"].items() if self._ok(k, stato))
         st = self.hass.states.get(eid)
-        if st is not None and fnmatch(st.state, stato) and c is self.contatori.dati:
-            tot += self.contatori.secondi_in_corso(eid, st.state)
+        ora = dt_util.now()
+        if st is not None and self._ok(st.state, stato) and c is self.contatori.dati and (not mese or mese == ora.month):
+            in_corso = self.contatori.secondi_in_corso(eid, st.state)
+            if mese:
+                in_corso = min(in_corso, (ora - ora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)).total_seconds())
+            tot += in_corso
         return tot / 3600
+
+    @staticmethod
+    def _giorni(c: dict, eid: str, mese: int | None) -> dict[str, int]:
+        g = c.get("e", {}).get(eid, {}).get("g", {})
+        return {k: v for k, v in g.items() if not mese or int(k[:2]) == mese}
 
     @staticmethod
     def _per_mese(c: dict, ids: list[str]) -> list[int]:
@@ -227,22 +279,54 @@ class Raccolta:
         return st.name if st and st.name else eid
 
     # ---------- valutazione di una pagina ----------
-    async def async_calcola(self, anno: int, pagine: list[dict]) -> dict:
-        chiave = json.dumps([anno, [p.get("id") for p in pagine], [p.get("dati") for p in pagine]], sort_keys=True, default=str)
+    async def async_calcola(self, anno: int, pagine: list[dict], mese: int | None = None) -> dict:
+        chiave = json.dumps([anno, mese, [p.get("id") for p in pagine], [p.get("dati") for p in pagine]], sort_keys=True, default=str)
         if (c := self._cache.get(chiave)) and time.monotonic() - c[0] < CACHE_SECONDI:
             return c[1]
-        risultato = await self._calcola(anno, pagine)
+        risultato = await self._calcola(anno, pagine, mese)
+        await self._confronto(anno, mese, pagine, risultato["valori"])
         self._cache[chiave] = (time.monotonic(), risultato)
         return risultato
 
-    async def _calcola(self, anno: int, pagine: list[dict]) -> dict:
+    async def _confronto(self, anno: int, mese: int | None, pagine: list[dict], valori: dict) -> None:
+        """Ricalcola i dati con "confronto": true per il periodo precedente e aggiunge <dato>_prec e <dato>_var (%)."""
+        prec = []
+        for p in pagine:
+            dati = {k: d for k, d in (p.get("dati") or {}).items()
+                    if d.get("confronto") and d.get("tipo") not in ("formula", "personalita")}
+            if dati:
+                prec.append({"id": p["id"], "dati": dati})
+        if not prec:
+            return
+        if not mese:
+            a, m = anno - 1, None
+        else:
+            a, m = (anno, mese - 1) if mese > 1 else (anno - 1, 12)
+        try:
+            vecchi = (await self._calcola(a, prec, m))["valori"]
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Confronto con il periodo precedente non riuscito")
+            return
+        for pid, dati in vecchi.items():
+            for k, v0 in dati.items():
+                v1 = valori.get(pid, {}).get(k)
+                if isinstance(v0, (int, float)) and isinstance(v1, (int, float)) and v0:
+                    valori[pid][f"{k}_prec"] = v0
+                    valori[pid][f"{k}_var"] = round((v1 - v0) / abs(v0) * 100)
+
+    async def _calcola(self, anno: int, pagine: list[dict], mese: int | None = None) -> dict:
         tz = dt_util.get_default_time_zone()
-        inizio = datetime(anno, 1, 1, tzinfo=tz)
-        fine = min(datetime(anno + 1, 1, 1, tzinfo=tz), dt_util.now())
+        inizio = datetime(anno, mese or 1, 1, tzinfo=tz)
+        if not mese or mese == 12:
+            fine_periodo = datetime(anno + 1, 1, 1, tzinfo=tz)
+        else:
+            fine_periodo = datetime(anno, mese + 1, 1, tzinfo=tz)
+        fine = min(fine_periodo, dt_util.now())
         c = await self.contatori.async_anno(anno)
         energia = await self._energia()
         fonti: dict[tuple[str, str], list[str]] = {}
         stat_ids: set[str] = set()
+        orarie: set[str] = set()
         for p in pagine:
             for k, d in (p.get("dati") or {}).items():
                 ids: list[str] = []
@@ -251,11 +335,13 @@ class Raccolta:
                 fonti[(p["id"], k)] = ids
                 if d.get("tipo") == "statistica":
                     stat_ids.update(ids)
+                    if d.get("calcolo") == "cicli":
+                        orarie.update(ids)
         try:
-            meta, mesi, giorni = await self._statistiche(stat_ids, inizio, fine)
+            meta, mesi, giorni, ore = await self._statistiche(stat_ids, inizio, fine, orarie)
         except Exception:  # noqa: BLE001 - un errore del recorder non deve rompere tutto il Wrapped
             _LOGGER.exception("Lettura statistiche fallita")
-            meta, mesi, giorni = {}, {}, {}
+            meta, mesi, giorni, ore = {}, {}, {}, {}
 
         valori: dict[str, dict] = {}
         regole_personalita: list[tuple[str, str, dict]] = []
@@ -271,7 +357,7 @@ class Raccolta:
                     if tipo == "formula":
                         formule.append((p["id"], k, d))
                         continue
-                    v[k] = await self._dato(tipo, d, ids, c, meta, mesi, giorni, anno)
+                    v[k] = await self._dato(tipo, d, ids, c, (meta, mesi, giorni, ore), anno, mese, inizio)
                 except Exception:  # noqa: BLE001
                     _LOGGER.exception("Pagina %s, dato %s", p.get("id"), k)
                     v[k] = None
@@ -283,7 +369,14 @@ class Raccolta:
                 valori[pid][k] = None
         for pid, k, d in regole_personalita:
             valori[pid][k] = self._personalita(d, valori)
-        return {"anno": anno, "dal": c.get("dal"), "valori": valori}
+        diagnosi = {}
+        for p in pagine:
+            diagnosi[p["id"]] = {
+                "mancano": [k for k, x in valori.get(p["id"], {}).items() if x in (None, [], {}, 0)],
+                "fonti": {k: len(fonti.get((p["id"], k), [])) for k in (p.get("dati") or {})},
+            }
+        return {"anno": anno, "mese": mese, "dal": c.get("dal"), "recuperati": c.get("recuperati"),
+                "valori": valori, "diagnosi": diagnosi}
 
     async def _energia(self) -> dict[str, list[str]]:
         """Statistiche scelte nel pannello Energia: energia:rete, energia:solare, energia:immessa."""
@@ -310,19 +403,25 @@ class Raccolta:
                 out["acqua"].append(s["stat_energy_from"])
         return out
 
-    async def _dato(self, tipo, d, ids, c, meta, mesi, giorni, anno) -> Any:
+    async def _dato(self, tipo, d, ids, c, stat, anno, mese, inizio) -> Any:
         stato = d.get("stato", "on")
         if tipo == "statistica":
-            return self._statistica(d, ids, meta, mesi, giorni)
+            return self._statistica(d, ids, *stat, inizio, mese)
         if tipo in ("conteggio", "ore"):
             if not ids:
                 return None
-            tot = sum(self._conta(c, e, stato, tipo) for e in ids)
+            tot = sum(self._conta(c, e, stato, tipo, mese) for e in ids)
             return round(tot, 1) if tipo == "ore" else int(tot)
+        if tipo == "giorno_strano":
+            return self._giorno_strano(c, mese)
+        if tipo == "azioni_persone":
+            return self._azioni_persone(c, d.get("domini") or ["light"])
+        if tipo == "rientri":
+            return self._rientri(c)
         if tipo == "giorno_record":
             giorni_n: dict[str, int] = {}
             for e in ids:
-                for g, n in c.get("e", {}).get(e, {}).get("g", {}).items():
+                for g, n in self._giorni(c, e, mese).items():
                     giorni_n[g] = giorni_n.get(g, 0) + n
             if not giorni_n:
                 return None
@@ -330,7 +429,7 @@ class Raccolta:
             return {"giorno": g, "valore": giorni_n[g]}
         if tipo == "classifica":
             misura, n = d.get("misura", "conteggio"), int(d.get("n", 5))
-            righe = [(e, self._conta(c, e, stato, misura)) for e in ids]
+            righe = [(e, self._conta(c, e, stato, misura, mese)) for e in ids]
             righe = sorted((r for r in righe if r[1] > 0), key=lambda r: -r[1])[:n]
             areg = ar.async_get(self.hass)
             out = []
@@ -340,33 +439,41 @@ class Raccolta:
                 riga = {"nome": self._nome(e), "valore": round(val, 1) if misura == "ore" else int(val),
                         "area": voce_area.name if voce_area else None}
                 per_mese = self._per_mese(c, [e])
-                if any(per_mese):
+                if any(per_mese) and not mese:
                     riga["mese"] = per_mese.index(max(per_mese))  # 0 = gennaio
                 out.append(riga)
             return out or None
         if tipo == "mesi_conteggio":
             per_mese = self._per_mese(c, ids)
-            return per_mese if any(per_mese) else None
+            return per_mese if any(per_mese) and not mese else None
         if tipo == "automazioni":
-            return self._automazioni(c, int(d.get("n", 5)), d.get("notte", [23, 5]))
+            return self._automazioni(c, int(d.get("n", 5)), d.get("notte", [23, 5]), mese)
         if tipo == "eventi":
             v = c.get("v", {}).get(d.get("evento", ""))
             if not v or not v.get("n"):
                 return None
-            g = max(v["g"], key=v["g"].get) if v.get("g") else None
-            out = {"totale": v["n"], "giorno": g, "giorno_valore": v["g"].get(g) if g else None}
+            gg = {k: n for k, n in v.get("g", {}).items() if not mese or int(k[:2]) == mese}
+            totale = sum(gg.values()) if mese else v["n"]
+            if not totale:
+                return None
+            g = max(gg, key=gg.get) if gg else None
+            out = {"totale": totale, "giorno": g, "giorno_valore": gg.get(g) if g else None}
             for campo, conteggi in v.get("top", {}).items():
-                if conteggi:
+                if conteggi and not mese:
                     out[f"top_{campo}"] = max(conteggi, key=conteggi.get)
             return out
         if tipo == "persone":
-            ore_anno = max(1.0, (min(dt_util.now(), datetime(anno + 1, 1, 1, tzinfo=dt_util.get_default_time_zone()))
-                                 - max(dt_util.parse_datetime(c["dal"]) if c.get("dal") else dt_util.now(),
-                                       datetime(anno, 1, 1, tzinfo=dt_util.get_default_time_zone()))).total_seconds() / 3600)
+            tz = dt_util.get_default_time_zone()
+            if not mese or mese == 12:
+                fine_p = datetime(anno + 1, 1, 1, tzinfo=tz)
+            else:
+                fine_p = datetime(anno, mese + 1, 1, tzinfo=tz)
+            dal = dt_util.parse_datetime(c["dal"]) if c.get("dal") else dt_util.now()
+            ore_anno = max(1.0, (min(dt_util.now(), fine_p) - max(dal, inizio)).total_seconds() / 3600)
             out = []
             for e in self.risolvi(d.get("fonte") or {"dominio": "person"}):
-                casa = self._conta(c, e, "home", "ore")
-                fuori = self._conta(c, e, "*", "ore") - casa
+                casa = self._conta(c, e, "home", "ore", mese)
+                fuori = self._conta(c, e, "*", "ore", mese) - casa
                 out.append({"nome": self._nome(e), "pct_casa": round(min(100, casa / ore_anno * 100)),
                             "ore_fuori": round(max(0, fuori))})
             out.sort(key=lambda r: -r["pct_casa"])
@@ -383,8 +490,11 @@ class Raccolta:
         _LOGGER.warning("Tipo di dato sconosciuto: %s", tipo)
         return None
 
-    def _automazioni(self, c: dict, n: int, notte: list[int]) -> dict | None:
+    def _automazioni(self, c: dict, n: int, notte: list[int], mese: int | None = None) -> dict | None:
         a = c.get("a", {})
+        if mese:  # nel mese: esecuzioni dai contatori giornalieri, niente percentuale notturna (e' solo annuale)
+            a = {k: {"n": sum(v for g, v in x.get("g", {}).items() if int(g[:2]) == mese), "h": [0] * 24} for k, x in a.items()}
+            a = {k: x for k, x in a.items() if x["n"]}
         if not a:
             return None
         totale = sum(x["n"] for x in a.values())
@@ -394,8 +504,57 @@ class Raccolta:
         top = []
         for eid, x in sorted(a.items(), key=lambda kv: -kv[1]["n"])[:n]:
             top.append({"nome": self._nome(eid), "valore": x["n"], "descrizione": self._descrizione(eid)})
+        notte_pct = (round(di_notte / totale * 100) if totale else 0) if not mese else None
         return {"totale": totale, "quante": len(self.hass.states.async_entity_ids("automation")),
-                "notte_pct": round(di_notte / totale * 100) if totale else 0, "top": top}
+                "notte_pct": notte_pct, "top": top}
+
+    def _giorno_strano(self, c: dict, mese: int | None) -> dict | None:
+        """Il giorno con l'attivita' piu' lontana dalla media (somma degli ingressi negli stati attivi di tutte
+        le entita'), e le 3 entita' che quel giorno hanno fatto piu' del solito."""
+        per_giorno: dict[str, int] = {}
+        for e in c.get("e", {}).values():
+            for g, n in e.get("g", {}).items():
+                if not mese or int(g[:2]) == mese:
+                    per_giorno[g] = per_giorno.get(g, 0) + n
+        if len(per_giorno) < 7:
+            return None
+        media = sum(per_giorno.values()) / len(per_giorno)
+        g = max(per_giorno, key=per_giorno.get)
+        if per_giorno[g] < media * 1.5:
+            return None
+        colpevoli = []
+        for eid, e in c.get("e", {}).items():
+            gg = e.get("g", {})
+            if g in gg and len(gg) > 1:
+                solito = (sum(gg.values()) - gg[g]) / (len(gg) - 1)
+                if gg[g] > solito:
+                    colpevoli.append((gg[g] - solito, eid, gg[g]))
+        colpevoli.sort(reverse=True)
+        return {"giorno": g, "valore": per_giorno[g], "media": round(media), "volte": round(per_giorno[g] / media, 1),
+                "colpevoli": [{"nome": self._nome(eid), "valore": n} for _, eid, n in colpevoli[:3]]}
+
+    def _utenti_persone(self) -> dict[str, str]:
+        """user_id -> nome della persona (attributo user_id delle entita' person)."""
+        return {st.attributes["user_id"]: st.name for st in self.hass.states.async_all("person") if st.attributes.get("user_id")}
+
+    def _azioni_persone(self, c: dict, domini: list[str]) -> list | None:
+        nomi = self._utenti_persone()
+        righe = []
+        for uid, conteggi in c.get("u", {}).items():
+            n = sum(conteggi.get(dom, 0) for dom in domini)
+            if n and uid in nomi:
+                righe.append({"nome": nomi[uid], "valore": n})
+        righe.sort(key=lambda r: -r["valore"])
+        return righe or None
+
+    def _rientri(self, c: dict) -> list | None:
+        righe = []
+        for eid, e in c.get("e", {}).items():
+            if eid.startswith("person.") and (t := e.get("tardi")):
+                m = t["m"] % 1440
+                righe.append({"nome": self._nome(eid), "ora": f"{m // 60:02d}:{m % 60:02d}", "giorno": t["g"], "m": t["m"]})
+        righe.sort(key=lambda r: -r["m"])
+        return righe or None
 
     def _descrizione(self, eid: str) -> str | None:
         """La descrizione scritta dall'utente nell'automazione (campo "description")."""

@@ -1,0 +1,75 @@
+{
+  "id": "auto",
+  "ordine": 87,
+  "nome": {
+    "it": "Auto",
+    "en": "Car"
+  },
+  "palette": [
+    "#101820",
+    "#1d0b3b",
+    "#00e5ff",
+    "#ff2fd1",
+    "#c6ff3d"
+  ],
+  "icone": [
+    "car",
+    "bolt",
+    "rise"
+  ],
+  "richiede": [
+    "km"
+  ],
+  "dati": {
+    "km": {
+      "tipo": "statistica",
+      "calcolo": "totale",
+      "confronto": true,
+      "fonte": {
+        "dominio": "sensor",
+        "device_class": "distance",
+        "parole": [
+          "odometer",
+          "odometro",
+          "contachilometri",
+          "mileage",
+          "kilometerstand",
+          "chilometraggio"
+        ]
+      }
+    },
+    "giri": {
+      "tipo": "formula",
+      "espressione": "km / 40075 * 100"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "In auto",
+        "en": "On the road"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "km",
+      "unita": {
+        "it": "km percorsi",
+        "en": "km driven"
+      },
+      "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "km"
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Il **{giri|0}%** di un giro del mondo.",
+        "en": "**{giri|0}%** of a trip around the world."
+      }
+    }
+  ]
+}

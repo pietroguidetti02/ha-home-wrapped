@@ -46,16 +46,17 @@ def main() -> None:
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Home Wrapped – anteprima</title><style>html,body{{margin:0;height:100%;background:#05060a}}</style></head>
 <body>
-<!-- GENERATO da build.py. Parametri: ?lang=en  ?p=5 (parte dalla pagina 5)  ?ciclo=1 -->
+<!-- GENERATO da build.py. Parametri: ?lang=en  ?p=5 (parte dalla pagina 5)  ?ciclo=1  ?mese=10  ?condividi=1 (prova immagine) -->
 <script>{js}</script>
 <script>
 const D = {dati};
 const q = new URLSearchParams(location.search);
 const p = document.createElement("home-wrapped-player");
 document.body.appendChild(p);
-p.apri({{ pagine: D.pagine, valori: D.valori, anno: D.anno, dal: D.dal, lang: q.get("lang") || (navigator.language.startsWith("it") ? "it" : "en"),
+p.apri({{ pagine: D.pagine, valori: D.valori, anno: D.anno, dal: D.dal, frasi: q.get("lang") === "en" ? {{}} : D.frasi, mese: +q.get("mese") || null, lang: q.get("lang") || (navigator.language.startsWith("it") ? "it" : "en"),
   chiudibile: false, ciclo: q.get("ciclo") === "1", nota: "Anteprima · dati di esempio / Preview · sample data" }});
 if (+q.get("p")) p.vai(+q.get("p"));
+if (q.get("condividi")) setTimeout(() => p.condividi(), 300);
 </script>
 </body></html>
 """)

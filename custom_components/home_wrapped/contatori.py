@@ -4,11 +4,14 @@ Il recorder di Home Assistant tiene i singoli cambi di stato solo per pochi gior
 quindi "quante volte si e' accesa la luce in un anno" non si puo' chiedere al database a fine anno.
 Home Wrapped tiene da se' dei contatori piccoli, salvati in .storage/home_wrapped.<anno>:
 
-  e[entity_id] = {"n": {stato: volte}, "s": {stato: secondi}, "g": {"MMGG": volte entrato in uno stato attivo}}
+  e[entity_id] = {"n": {stato: volte}, "s": {stato: secondi}, "g": {"MMGG": volte entrato in uno stato attivo},
+                  "sm": {stato: [secondi per mese x12]}, "tardi": {"m": minuti dopo mezzanotte (+1440 se notte), "g": "MMGG"}}
   a[automation_id] = {"n": esecuzioni, "h": [24 ore], "g": {"MMGG": n}}
   v[tipo_evento] = {"n": volte, "g": {"MMGG": n}, "top": {campo: {valore: volte}}}
+  u[user_id] = {dominio: volte}      azioni fatte A MANO da un utente (contesto del cambio di stato)
 
-Tutto avviene in callback sul loop (solo somme in dizionari, niente I/O); il salvataggio e' ritardato (Store).
+Al primo avvio dell'anno recupera dal recorder i giorni ancora presenti (async_recupera, nell'executor del recorder).
+Tutto il resto avviene in callback sul loop (solo somme in dizionari, niente I/O); il salvataggio e' ritardato (Store).
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ from datetime import datetime
 import logging
 
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE, EVENT_STATE_CHANGED
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -26,11 +29,57 @@ _LOGGER = logging.getLogger(__name__)
 SALVA_DOPO = 300  # secondi
 STATI_ATTIVI = {"on", "open", "opening", "home", "playing", "heat", "cool", "heat_cool", "unlocked", "triggered",
                 "cleaning", "mowing", "armed_home", "armed_away", "armed_night", "armed_vacation", "armed_custom_bypass"}
+DOMINI_AZIONI = {"light", "switch", "cover", "lock", "climate", "media_player", "fan", "alarm_control_panel"}
 
 
 def _giorno(t: datetime) -> str:
     t = dt_util.as_local(t)
     return f"{t.month:02d}{t.day:02d}"
+
+
+def _inizio_anno(anno: int) -> datetime:
+    return dt_util.as_utc(datetime(anno, 1, 1, tzinfo=dt_util.get_default_time_zone()))
+
+
+def _aggiungi_secondi(e: dict, stato: str, da: datetime, a: datetime) -> None:
+    """Somma il tempo passato in uno stato, diviso anche per mese (per i riepiloghi mensili)."""
+    secondi = (a - da).total_seconds()
+    if secondi <= 0:
+        return
+    e["s"][stato] = round(e["s"].get(stato, 0) + secondi)
+    sm = e.setdefault("sm", {}).setdefault(stato, [0] * 12)
+    t = da
+    while t < a:  # spezza sui confini di mese
+        loc = dt_util.as_local(t)
+        prossimo = dt_util.as_utc(datetime(loc.year + (loc.month == 12), loc.month % 12 + 1, 1, tzinfo=loc.tzinfo))
+        fine = min(a, prossimo)
+        sm[loc.month - 1] = round(sm[loc.month - 1] + (fine - t).total_seconds())
+        t = fine
+
+
+def registra(dati: dict, anno: int, eid: str, vecchio: str | None, vecchio_da: datetime | None,
+             nuovo: str, quando: datetime, utente: str | None = None) -> None:
+    """Un cambio di stato. Usata sia in diretta sia nel recupero dal recorder."""
+    if vecchio == nuovo:
+        return
+    e = dati["e"].setdefault(eid, {"n": {}, "s": {}, "g": {}})
+    if vecchio is not None and vecchio not in STATI_IGNORATI and vecchio_da is not None:
+        _aggiungi_secondi(e, vecchio, max(vecchio_da, _inizio_anno(anno)), quando)
+    if nuovo in STATI_IGNORATI or vecchio is None or vecchio in STATI_IGNORATI:
+        return
+    e["n"][nuovo] = e["n"].get(nuovo, 0) + 1
+    if nuovo in STATI_ATTIVI:
+        g = _giorno(quando)
+        e["g"][g] = e["g"].get(g, 0) + 1
+    dominio = eid.split(".", 1)[0]
+    if dominio == "person" and nuovo == "home":
+        loc = dt_util.as_local(quando)
+        minuti = loc.hour * 60 + loc.minute + (1440 if loc.hour < 5 else 0)  # 01:30 conta come "piu' tardi" delle 23:00
+        if minuti >= 20 * 60 and minuti > e.get("tardi", {}).get("m", 0):
+            e["tardi"] = {"m": minuti, "g": _giorno(quando)}
+    if utente and dominio in DOMINI_AZIONI and nuovo in STATI_ATTIVI:
+        u = dati.setdefault("u", {}).setdefault(utente, {})
+        u[dominio] = u.get(dominio, 0) + 1
 
 
 class Contatori:
@@ -42,9 +91,10 @@ class Contatori:
         self.eventi: set[str] = set()   # tipi di evento da contare (dichiarati dalle pagine)
         self.campi_top: dict[str, set[str]] = {}
         self._annulla: list = []
+        self._nuovo = False
 
     def _vuoto(self) -> dict:
-        return {"dal": dt_util.utcnow().isoformat(), "e": {}, "a": {}, "v": {}}
+        return {"dal": dt_util.utcnow().isoformat(), "e": {}, "a": {}, "v": {}, "u": {}}
 
     async def async_avvia(self, eventi: set[str], campi_top: dict[str, set[str]]) -> None:
         self.eventi = set(eventi)
@@ -56,6 +106,8 @@ class Contatori:
         for tipo in self.eventi:
             self._annulla.append(bus.async_listen(tipo, self._evento))
         self._annulla.append(bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE, self._salva_subito))
+        if self._nuovo:
+            self.hass.async_create_background_task(self.async_recupera(), f"{DOMAIN}_recupero")
 
     @callback
     def aggiungi_eventi(self, eventi: set[str], campi_top: dict[str, set[str]]) -> None:
@@ -71,7 +123,50 @@ class Contatori:
             await self.store.async_save(self.dati)
         self.anno = anno
         self.store = Store(self.hass, 1, f"{DOMAIN}.{anno}")
-        self.dati = await self.store.async_load() or self._vuoto()
+        caricati = await self.store.async_load()
+        self._nuovo = caricati is None
+        self.dati = caricati or self._vuoto()
+
+    async def async_recupera(self) -> None:
+        """Primo avvio dell'anno: rilegge dal recorder i cambi di stato ancora presenti (di solito gli ultimi 10 giorni)
+        e li somma ai contatori. Gira nell'executor del recorder; gli eventi in diretta nel frattempo restano validi
+        perche' il recupero si ferma all'istante in cui e' partito."""
+        try:
+            from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415
+        except ImportError:
+            return
+        fine = dt_util.utcnow()
+        inizio = _inizio_anno(self.anno)
+        ids = [s.entity_id for s in self.hass.states.async_all() if s.domain in DOMINI_CONTATI]
+        if not ids:
+            return
+
+        def leggi():
+            return history.get_significant_states(self.hass, inizio, fine, ids, significant_changes_only=False,
+                                                  minimal_response=False, no_attributes=True)
+
+        try:
+            storico = await get_instance(self.hass).async_add_executor_job(leggi)
+        except Exception:  # noqa: BLE001 - il recupero e' un di piu': se fallisce si parte da oggi
+            _LOGGER.exception("Recupero dal recorder non riuscito")
+            return
+        recuperati, primo = 0, fine
+        for eid, stati in storico.items():
+            prec: State | None = None
+            for st in stati:
+                if not isinstance(st, State):
+                    continue
+                primo = min(primo, st.last_changed)
+                if prec is not None:
+                    registra(self.dati, self.anno, eid, prec.state, prec.last_changed, st.state, st.last_changed)
+                    recuperati += 1
+                prec = st
+            # il tempo dall'ultimo stato storico a "fine" lo conta gia' la diretta (secondi_in_corso / prossimo cambio)
+        if recuperati:
+            self.dati["dal"] = min(dt_util.parse_datetime(self.dati["dal"]) or fine, primo).isoformat()
+            self.dati["recuperati"] = recuperati
+            self.store.async_delay_save(lambda: self.dati, 0)
+        _LOGGER.info("Home Wrapped: recuperati %s cambi di stato dal recorder (dal %s)", recuperati, self.dati["dal"])
 
     async def async_ferma(self) -> None:
         for annulla in self._annulla:
@@ -110,17 +205,9 @@ class Contatori:
             return
         if vecchio is not None and vecchio.state == nuovo.state:
             return  # cambiano solo gli attributi
-        e = self.dati["e"].setdefault(event.data["entity_id"], {"n": {}, "s": {}, "g": {}})
-        if vecchio is not None and vecchio.state not in STATI_IGNORATI:
-            inizio = max(vecchio.last_changed, dt_util.as_utc(datetime(self.anno, 1, 1, tzinfo=dt_util.get_default_time_zone())))
-            secondi = (nuovo.last_changed - inizio).total_seconds()
-            if secondi > 0:
-                e["s"][vecchio.state] = round(e["s"].get(vecchio.state, 0) + secondi)
-        if nuovo.state not in STATI_IGNORATI and vecchio is not None and vecchio.state not in STATI_IGNORATI:
-            e["n"][nuovo.state] = e["n"].get(nuovo.state, 0) + 1
-            if nuovo.state in STATI_ATTIVI:
-                g = _giorno(nuovo.last_changed)
-                e["g"][g] = e["g"].get(g, 0) + 1
+        utente = nuovo.context.user_id if nuovo.context and not nuovo.context.parent_id else None
+        registra(self.dati, self.anno, event.data["entity_id"], vecchio.state if vecchio else None,
+                 vecchio.last_changed if vecchio else None, nuovo.state, nuovo.last_changed, utente)
         self.store.async_delay_save(lambda: self.dati, SALVA_DOPO)
 
     @callback
@@ -160,5 +247,5 @@ class Contatori:
         st = self.hass.states.get(entity_id)
         if st is None or st.state != stato:
             return 0
-        inizio = max(st.last_changed, dt_util.as_utc(datetime(self.anno, 1, 1, tzinfo=dt_util.get_default_time_zone())))
+        inizio = max(st.last_changed, _inizio_anno(self.anno))
         return max(0, (dt_util.utcnow() - inizio).total_seconds())

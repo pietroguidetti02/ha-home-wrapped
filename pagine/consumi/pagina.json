@@ -23,7 +23,8 @@
     "totale": {
       "tipo": "statistica",
       "fonte": "energia:rete",
-      "calcolo": "totale"
+      "calcolo": "totale",
+      "confronto": true
     },
     "mesi": {
       "tipo": "statistica",
@@ -56,6 +57,11 @@
         "en": "kWh from the grid"
       },
       "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "totale",
+      "meglio": "meno"
     },
     {
       "tipo": "andamento",

@@ -24,7 +24,8 @@
       "tipo": "ore",
       "fonte": {
         "dominio": "light"
-      }
+      },
+      "confronto": true
     },
     "volte": {
       "tipo": "conteggio",
@@ -57,6 +58,10 @@
         "en": "hours of light on"
       },
       "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "ore"
     },
     {
       "tipo": "testo",

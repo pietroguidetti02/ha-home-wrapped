@@ -1,0 +1,91 @@
+{
+  "id": "robot",
+  "ordine": 88,
+  "nome": {
+    "it": "Robot di casa",
+    "en": "Home robots"
+  },
+  "palette": [
+    "#0f2a1a",
+    "#141a3a",
+    "#7dff9b",
+    "#1db0ff",
+    "#ffffff"
+  ],
+  "icone": [
+    "gear",
+    "leaf",
+    "glow"
+  ],
+  "richiede_uno": [
+    "aspirapolvere",
+    "tosaerba"
+  ],
+  "dati": {
+    "aspirapolvere": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "vacuum"
+      },
+      "stato": "cleaning"
+    },
+    "pulizie": {
+      "tipo": "conteggio",
+      "fonte": {
+        "dominio": "vacuum"
+      },
+      "stato": "cleaning"
+    },
+    "tosaerba": {
+      "tipo": "ore",
+      "fonte": {
+        "dominio": "lawn_mower"
+      },
+      "stato": "mowing"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Robot di casa",
+        "en": "Home robots"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "I tuoi aiutanti instancabili",
+        "en": "Your tireless helpers"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "aspirapolvere",
+          "etichetta": {
+            "it": "ore di aspirapolvere",
+            "en": "hours vacuuming"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "pulizie",
+          "etichetta": {
+            "it": "pulizie",
+            "en": "cleanings"
+          }
+        },
+        {
+          "valore": "tosaerba",
+          "etichetta": {
+            "it": "ore di tosaerba",
+            "en": "hours mowing"
+          },
+          "decimali": 0
+        }
+      ]
+    }
+  ]
+}

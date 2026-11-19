@@ -49,7 +49,10 @@ don't have never shows up empty.
 | `palette` | exactly 5 hex colors: background A, background B, three moving color blobs |
 | `icone` | icons floating in the background, plus how they move: `rise`, `fall` or `glow` |
 | `durata` | seconds on screen (default 7) |
-| `richiede` | values that must exist, otherwise the page is skipped |
+| `richiede` | values that must ALL exist, otherwise the page is skipped |
+| `richiede_uno` | at least ONE of these values must exist (pages with optional parts) |
+| `privacy` | `true` = per-person story, hidden when the user turns off per-person stories |
+| `solo_anno` | `true` = not shown in the monthly recap |
 | `coriandoli` | `true` = confetti when the page opens |
 
 Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code works, English is the fallback).
@@ -67,7 +70,7 @@ Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code w
 
 | `tipo` | Result | Options |
 |---|---|---|
-| `statistica` | from long-term statistics (kept forever) | `calcolo`: `totale` (sum over the year, for meters), `mesi` (12 values), `giorni` (one value per day, for charts), `fascia_giorni` (`{min, media, max}` per day, for temperatures), `max`, `min`, `media`, `giorno_max` / `giorno_min` (`{valore, giorno}`), `somma_max_giornalieri` (for counters that reset every day) |
+| `statistica` | from long-term statistics (kept forever) | `calcolo`: `totale` (sum over the year, for meters), `mesi` (12 values), `giorni` (one value per day, for charts), `fascia_giorni` (`{min, media, max}` per day, for temperatures), `max`, `min`, `media`, `giorno_max` / `giorno_min` (`{valore, giorno}`), `somma_max_giornalieri` (for counters that reset every day), `cicli` (appliance cycles from a power sensor, option `soglia` in W, default 100) |
 | `conteggio` | how many times the entities **entered** a state | `stato` (default `on`, wildcards allowed: `armed*`) |
 | `ore` | hours spent in a state | `stato` |
 | `giorno_record` | `{giorno, valore}`: the day with most activations | |
@@ -78,6 +81,9 @@ Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code w
 | `persone` | `[{nome, pct_casa, ore_fuori}]` | `fonte` (default: all `person`) |
 | `pianta` | rooms and light hours per area (NeonPlan 3D floor plan if installed) | `fonte` |
 | `stato` | current state or `attributo` | |
+| `giorno_strano` | `{giorno, valore, media, volte, colpevoli: [{nome, valore}]}`: the most unusual day | |
+| `azioni_persone` | `[{nome, valore}]`: who did most things BY HAND (app/dashboard) | `domini` (default `["light"]`) |
+| `rientri` | `[{nome, ora, giorno}]`: latest homecoming (after 8 pm) per person | |
 | `formula` | arithmetic on other values: `"(prodotti - immessa) / prodotti * 100"` | `espressione` (numbers, names, `+ - * /`, brackets) |
 | `personalita` | `{id, tratti}` from rules | `regole`: `[{id, valore: "page.value", soglia}]`, `predefinita` |
 
@@ -89,7 +95,10 @@ Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code w
 
 Values are referenced by name: `"valore": "suonate"`, or `"other_page.value.field"`, or list items `top.0.nome`.
 In texts use `{name}`, with optional filters: `{x|data}` (day like "14 June"), `{x|0}` / `{x|1}` (decimals),
-`{x|x0.25}` (multiply), and `**bold**`. A text whose values are missing is not shown.
+`{x|x0.25}` (multiply), and `**bold**`. Global values: `{anno}`, `{periodo}` ("2026" or "October 2026"), `{nel_periodo}` ("in 2026").
+
+Any dato can have `"confronto": true`: it is also computed for the previous year (or month) and you get
+`<name>_prec` and `<name>_var` (percent change) to use in texts or in a `variazione` block. A text whose values are missing is not shown.
 
 | Block | Fields |
 |---|---|
@@ -108,6 +117,8 @@ In texts use `{name}`, with optional filters: `{x|data}` (day like "14 June"), `
 | `pianta` | rotating neon 3D house: `valore`, `poco`, `tanto` |
 | `personalita` | `valore`, `personalita: {id: {nome, tratto, descrizione}}` |
 | `riepilogo` | summary card: `voci: [{etichetta, testo, largo}]` |
+| `variazione` | ▲/▼ chip vs the previous year (or month): `valore` (a dato with `"confronto": true`), `meglio`: `meno` or `piu` (green/red) |
+| `condividi` | button that makes a 1080×1920 image of the summary to share or save: `testo` |
 | `riguarda` | replay button: `testo` |
 | `spazio` | flexible empty space |
 

@@ -89,6 +89,11 @@
     });
     return manca ? null : out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
+  function testoSemplice(ctx, t) {
+    let manca = false;
+    const out = T(t, ctx.lang).replace(/\{([^{}]+)\}/g, (_, e) => { const v = valoreFiltrato(ctx, e); if (v === undefined) { manca = true; return ""; } return v; });
+    return manca ? null : out.replace(/\*\*(.+?)\*\*/g, "$1");
+  }
   const parole = (html) => html.split(/(\s+|<strong>.*?<\/strong>)/).filter((x) => x && x.trim()).map((w, i) =>
     `<span class="w" style="animation-delay:${(0.15 + i * 0.07).toFixed(2)}s">${w}</span>`).join(" ");
   const ritardo = (i, base = 0.4, passo = 0.12) => `style="animation-delay:${(base + i * passo).toFixed(2)}s"`;
@@ -149,7 +154,8 @@
       let mn = Math.min(...tutti), mx = Math.max(...tutti);
       if (!fascia && mn > 0) mn = 0;
       const pad = (mx - mn) * 0.08 || 1; mn -= fascia ? pad : 0; mx += pad;
-      const W = 300, H = 120, X = (i) => (i / 365) * W, Y = (y) => H - ((y - mn) / (mx - mn)) * H;
+      const mese = ctx.globali.mese, giorniP = mese ? serie.length : 365;
+      const W = 300, H = 120, X = (i) => (i / Math.max(1, giorniP - (mese ? 1 : 0))) * W, Y = (y) => H - ((y - mn) / (mx - mn)) * H;
       const linea = (a) => a.map((y, i) => (y == null ? "" : `${a[i - 1] == null ? "M" : "L"}${X(i).toFixed(1)},${Y(y).toFixed(1)}`)).join("");
       const ultimo = med.reduce((u, y, i) => (y != null ? i : u), 0);
       const area = `${linea(med)}L${X(ultimo).toFixed(1)},${H}L${X(med.findIndex((y) => y != null)).toFixed(1)},${H}Z`;
@@ -163,13 +169,13 @@
       const estremo = (a, f) => a.reduce((m, y, i) => (y != null && (m < 0 || f(y, a[m])) ? i : m), -1);
       const segna = (i, a, cls, et) => {
         if (i < 0) return "";
-        const y = a[i], d = new Date(2001, 0, 1 + i), quando = d.toLocaleDateString(ctx.lang === "it" ? "it-IT" : ctx.lang, { day: "numeric", month: "short" });
+        const y = a[i], d = mese ? new Date(2001, mese - 1, 1 + i) : new Date(2001, 0, 1 + i), quando = d.toLocaleDateString(ctx.lang === "it" ? "it-IT" : ctx.lang, { day: "numeric", month: "short" });
         const sul = cls === "min" && lo ? lo : cls === "max" && hi ? hi : med;  // il pallino sta sulla linea disegnata
         const sx = (X(i) / W) * 100, sy = (Y(sul[i] ?? a[i]) / H) * 100;
         return `<i class="dot ${cls}" style="left:${sx}%;top:${sy}%"></i><span class="lab ${cls}" style="left:${Math.min(80, Math.max(2, sx - 10))}%;top:${cls === "min" ? `calc(${sy}% + 12px)` : `calc(${sy}% - 30px)`}">${esc(et ? T(et, ctx.lang) + " " : "")}${esc(fmt(y, ctx.lang, b.decimali ?? 1))}${esc(b.unita || "")} · ${esc(quando)}</span>`;
       };
       const iMax = estremo(orig.max, (a, c) => a > c), iMin = b.minimo ? estremo(orig.min, (a, c) => a < c) : -1;
-      const mesi = Array.from({ length: 12 }, (_, i) => new Date(2001, i, 1).toLocaleDateString(ctx.lang, { month: "narrow" }));
+      const mesi = mese ? [1, 8, 15, 22, giorniP] : Array.from({ length: 12 }, (_, i) => new Date(2001, i, 1).toLocaleDateString(ctx.lang, { month: "narrow" }));
       return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
         <defs><linearGradient id="g${b.valore.replace(/\W/g, "")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
         ${[0.25, 0.5, 0.75].map((f) => `<line class="griglia" x1="0" x2="${W}" y1="${H * f}" y2="${H * f}"/>`).join("")}
@@ -199,9 +205,19 @@
       return `<div class="persona pop" ${ritardo(0, 0.3)}>${esc(T(p.nome, ctx.lang))}</div>${d ? `<p class="pop" ${ritardo(0, 0.9)}>${d}</p>` : ""}${tratti.length ? `<div class="traits">${tratti.map((x, i) => `<span class="pop" ${ritardo(i, 1.3, 0.15)}>${esc(x)}</span>`).join("")}</div>` : ""}`;
     },
     riepilogo: (b, ctx) => {
+      ctx.globali.__riepilogo = (b.voci || []).map((x) => [testoSemplice(ctx, x.etichetta), testoSemplice(ctx, x.testo), !!x.largo]).filter((x) => x[0] != null && x[1] != null);
       const voci = (b.voci || []).map((x) => { const l = testo(ctx, x.etichetta), t = testo(ctx, x.testo); return l == null || t == null ? "" : `<div class="${x.largo ? "full" : ""}"><div class="k">${l}</div><div class="val">${t}</div></div>`; }).filter(Boolean);
       return voci.length ? `<div class="summary pop" ${ritardo(0, 0.4)}>${voci.join("")}</div>` : "";
     },
+    // confronto col periodo prima: legge <valore>_var e <valore>_prec (dati con "confronto": true)
+    variazione: (b, ctx) => {
+      const v = cerca(ctx, b.valore + "_var"); if (typeof v !== "number") return "";
+      const meglio = b.meglio === "meno" ? v < 0 : b.meglio === "piu" ? v > 0 : null;
+      const prima = ctx.globali.mese ? (ctx.lang === "it" ? "il mese prima" : "last month") : (ctx.lang === "it" ? `il ${ctx.globali.anno - 1}` : `${ctx.globali.anno - 1}`);
+      const cls = meglio === null ? "" : meglio ? "su" : "giu";
+      return `<div class="var ${cls} pop" ${ritardo(0, 1)}>${v >= 0 ? "▲" : "▼"} ${esc(fmt(Math.abs(v), ctx.lang, 0))}% <span>${ctx.lang === "it" ? "rispetto al" : "vs"} ${esc(prima.replace(/^il /, ""))}</span></div>`;
+    },
+    condividi: (b, ctx) => `<button class="cta chiaro pop" data-azione="condividi" type="button" ${ritardo(0, 1.1)}>⤴ ${testo(ctx, b.testo) ?? "Share"}</button>`,
     riguarda: (b, ctx) => `<button class="cta pop" data-azione="riguarda" type="button" ${ritardo(0, 0.9)}>↺ ${testo(ctx, b.testo) ?? "↺"}</button>`,
     spazio: () => `<div style="flex:1"></div>`,
   };
@@ -291,6 +307,15 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
 .summary{background:rgba(0,0,0,.28);border-radius:20px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary .full{grid-column:1/-1}
 .summary .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
 .summary .val{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.var{align-self:flex-start;font:800 13px Inter,system-ui,sans-serif;background:var(--chip);border-radius:99px;padding:6px 12px}
+.var span{font-weight:600;opacity:.8}.var.su{background:#c9ffe2;color:#0b3d24}.var.giu{background:#ffd6d6;color:#5a0b0b}
+.ai{font-size:14px;font-style:italic;color:#fff;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;max-width:36ch}
+.cta.chiaro{background:rgba(255,255,255,.18);color:#fff}a.cta{text-decoration:none}
+.azioni{display:flex;gap:10px;flex-wrap:wrap}
+.foglio{position:absolute;inset:0;z-index:20;background:rgba(5,6,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 20px 24px;overflow:auto}
+.foglio img{max-height:72%;max-width:100%;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.foglio ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:44ch;font-size:13px;line-height:1.4}
+.foglio li{background:var(--chip);border-radius:10px;padding:8px 10px}.foglio h3{font-family:var(--display);margin:0;font-size:18px}
 .cta{align-self:flex-start;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#111;background:#fff;border:0;border-radius:99px;padding:13px 22px;cursor:pointer;position:relative;z-index:7}
 .plan{width:100%;flex:1;min-height:0;max-height:52cqh}
 .legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}.legend i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#14204a,#00e5ff,#ff2fd1,#fff)}
@@ -314,7 +339,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
  .top{padding:2cqh 3cqw 0}.zone{top:12cqh}
 }
 @media (prefers-reduced-motion:reduce){.blob,.persona,.icons svg,.sky .plane{animation:none!important}
- .w,.pop,.in,.hbar,.months div,.ring .fg,.chart *,.chart .rivela{animation-duration:.01s!important;animation-delay:0s!important}}`;
+ .w,.pop,.in,.hbar,.months div,.ring .fg,.chart *,.chart .rivela,.var{animation-duration:.01s!important;animation-delay:0s!important}}`;
 
   const FONT = "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;800&display=swap";
   function caricaFont() {
@@ -326,15 +351,24 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
   class HomeWrappedPlayer extends HTMLElement {
     constructor() { super(); this.attachShadow({ mode: "open" }); this.idx = 0; this.trascorso = 0; this.pausa = false; }
 
-    apri({ pagine, valori, anno, dal, lang, chiudibile = true, nota = "", ciclo = false, alChiudi = null }) {
+    apri({ pagine, valori, anno, dal, lang, chiudibile = true, nota = "", ciclo = false, alChiudi = null,
+           mese = null, frasi = {}, diagnosi = {}, musica = "sintetizzata" }) {
       caricaFont();
       this.lang = lang; this.anno = anno; this.chiudibile = chiudibile; this.ciclo = ciclo; this.alChiudi = alChiudi;
-      const globali = { ...valori, anno, dal: dal ? dal.slice(5, 7) + dal.slice(8, 10) : null };
+      this.mese = mese; this.diagnosi = diagnosi; this.musica = musica;
+      const nomeMese = mese ? new Date(2001, mese - 1, 1).toLocaleDateString(lang === "it" ? "it-IT" : lang, { month: "long" }) : "";
+      const periodo = mese ? `${nomeMese} ${anno}` : String(anno);
+      const nel = lang === "it" ? (mese ? `a ${periodo}` : `nel ${anno}`) : `in ${periodo}`;
+      const globali = { ...valori, anno, mese, periodo, nel_periodo: nel, dal: dal ? dal.slice(5, 7) + dal.slice(8, 10) : null };
+      this.globali = globali;
       if (dal && +dal.slice(0, 4) === anno && dal.slice(5, 10) !== "01-01") globali.dal_parziale = globali.dal;
-      this.pagine = [];
+      this.pagine = []; this.saltate = [];
+      const vuoto = (v) => v == null || v === 0 || (Array.isArray(v) && !v.length);
       for (const p of pagine) {
         const locali = { ...(valori[p.id] || {}) };
-        if ((p.richiede || []).some((k) => { const v = cerca({ locali, globali }, k); return v == null || v === 0 || (Array.isArray(v) && !v.length); })) continue;
+        const manca = (p.richiede || []).filter((k) => vuoto(cerca({ locali, globali }, k)));
+        const unoAlmeno = p.richiede_uno ? p.richiede_uno.some((k) => !vuoto(cerca({ locali, globali }, k))) : true;
+        if (manca.length || !unoAlmeno) { this.saltate.push(p); continue; }
         const ctx = { lang, locali, globali };
         const col = { L: "", R: "" };
         (p.blocchi || []).forEach((b, i) => {
@@ -342,9 +376,10 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
           try { h = (BLOCCHI[b.tipo] || (() => ""))(b, ctx); } catch (e) { console.warn("home-wrapped", p.id, b.tipo, e); }
           if (h) col[DESTRA.has(b.tipo) ? "R" : "L"] += `<div class="blk" style="order:${i}">${h}</div>`;
         });
+        if (frasi[p.id] && (col.L || col.R)) col.L += `<div class="blk" style="order:900"><p class="ai pop" ${ritardo(0, 2.2)}>✨ ${esc(frasi[p.id])}</p></div>`;
         // in verticale le colonne "spariscono" (display:contents) e "order" rimette i blocchi nell'ordine scritto
         const html = col.L || col.R ? `<div class="col L">${col.L}</div>${col.R ? `<div class="col R">${col.R}</div>` : ""}` : "";
-        if (!html.trim()) continue;
+        if (!html.trim()) { this.saltate.push(p); continue; }
         const pal = (p.palette || []).length === 5 && p.palette.every((c) => COLORE.test(c)) ? p.palette : PAL_BASE;
         this.pagine.push({ p, html, pal, pianta: ctx.pianta, icone: (p.icone || []).filter((x) => IC[x] || ["rise", "fall", "glow"].includes(x)) });
         if (ctx.locali.__persona) globali.__persona = ctx.locali.__persona;
@@ -353,7 +388,9 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       s.innerHTML = `<style>${CSS}</style><div class="story" role="dialog" aria-label="Home Wrapped ${esc(anno)}">
         <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="icons"></div><canvas class="fx"></canvas>
         <div class="top"><div class="bars">${this.pagine.map(() => "<span><i></i></span>").join("")}</div>
-        <div class="head"><div class="logo"><b>H</b><span>Home Wrapped · ${esc(anno)}</span></div><div class="btns">
+        <div class="head"><div class="logo"><b>H</b><span>Home Wrapped · ${esc(periodo)}</span></div><div class="btns">
+        ${musica !== "nessuna" ? `<button type="button" data-azione="musica" aria-label="music" aria-pressed="false">♪</button>` : ""}
+        <button type="button" data-azione="info" aria-label="info">i</button>
         <button type="button" data-azione="pausa" aria-label="pause">❚❚</button>${chiudibile ? `<button type="button" data-azione="chiudi" aria-label="close">✕</button>` : ""}</div></div></div>
         <div class="zone zl" data-dir="-1"></div><div class="zone zr" data-dir="1"></div>
         ${this.pagine.map((x, i) => `<section class="slide"${i ? " hidden" : ""}>${x.html}</section>`).join("")}
@@ -378,6 +415,10 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
         if (a === "chiudi") this.chiudi();
         else if (a === "pausa") { this.pausa = !this.pausa; e.target.textContent = this.pausa ? "▶" : "❚❚"; }
         else if (a === "riguarda") this.vai(0);
+        else if (a === "condividi") this.condividi();
+        else if (a === "musica") { const on = this.musicaOnOff(); e.target.closest("button").setAttribute("aria-pressed", on); }
+        else if (a === "info") this.info();
+        else if (a === "chiudi-foglio") { e.target.closest(".foglio").remove(); this.pausa = false; }
       });
       this._tasti = (e) => {
         if (e.key === "ArrowRight") this.vai(this.idx + 1);
@@ -388,7 +429,103 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       window.addEventListener("keydown", this._tasti);
     }
 
-    disconnectedCallback() { cancelAnimationFrame(this._raf); cancelAnimationFrame(this._rafPianta); window.removeEventListener("keydown", this._tasti); }
+    disconnectedCallback() { cancelAnimationFrame(this._raf); cancelAnimationFrame(this._rafPianta); window.removeEventListener("keydown", this._tasti); this._audio?.close(); }
+
+    // frasi dell'AI arrivate dopo l'apertura: si aggiungono alle storie gia' costruite
+    aggiungiFrasi(frasi) {
+      const sezioni = this.shadowRoot.querySelectorAll("section.slide");
+      this.pagine.forEach((pg, i) => {
+        const f = frasi?.[pg.p.id], col = sezioni[i]?.querySelector(".col.L");
+        if (!f || !col || col.querySelector(".ai")) return;
+        col.insertAdjacentHTML("beforeend", `<div class="blk" style="order:900"><p class="ai pop">✨ ${esc(f)}</p></div>`);
+      });
+    }
+
+    _foglio(html) {
+      this.pausa = true;
+      this.shadowRoot.querySelector(".foglio")?.remove();
+      this.shadowRoot.querySelector(".story").insertAdjacentHTML("beforeend", `<div class="foglio" role="dialog">${html}<button class="cta" type="button" data-azione="chiudi-foglio">${this.lang === "it" ? "Chiudi" : "Close"}</button></div>`);
+    }
+
+    // ⓘ: quali storie mancano e perche'
+    info() {
+      const it = this.lang === "it", righe = this.saltate.map((p) => {
+        const d = this.diagnosi?.[p.id], fonti = d ? Object.values(d.fonti || {}).reduce((a, b) => a + b, 0) : null;
+        const motivo = fonti === null ? "" : fonti === 0 ? (it ? "nessuna entità adatta trovata" : "no matching entities found") : (it ? `${fonti} entità trovate, ancora senza dati` : `${fonti} entities found, no data yet`);
+        return `<li>✗ <strong>${esc(T(p.nome, this.lang) || p.id)}</strong>${motivo ? ` – ${esc(motivo)}` : ""}</li>`;
+      });
+      const dal = this.globali.dal_parziale ? `<p>${it ? "Conteggi dal" : "Counts since"} ${esc(data(this.globali.dal_parziale, this.lang))}.</p>` : "";
+      this._foglio(`<h3>${it ? "Cosa ho trovato" : "What I found"}</h3><p>${it ? `${this.pagine.length} storie mostrate.` : `${this.pagine.length} stories shown.`}</p>${dal}
+        ${righe.length ? `<p>${it ? "Storie nascoste (mancano i dati):" : "Hidden stories (no data):"}</p><ul>${righe.join("")}</ul>` : ""}
+        <p>${it ? "Le fonti si cambiano in Impostazioni → Home Wrapped → Configura." : "Change sources in Settings → Home Wrapped → Configure."}</p>`);
+    }
+
+    // immagine 1080x1920 della scheda riassuntiva, da condividere o salvare
+    async condividi() {
+      const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+      const g = c.getContext("2d"), pal = this.pagine[this.idx]?.pal || PAL_BASE, it = this.lang === "it";
+      try { await document.fonts?.load("900 80px Unbounded"); } catch (e) { /* font di riserva */ }
+      const sf = g.createLinearGradient(0, 0, W, H); sf.addColorStop(0, pal[0]); sf.addColorStop(1, pal[1]); g.fillStyle = sf; g.fillRect(0, 0, W, H);
+      [[pal[2], 150, 250, 520], [pal[3], 950, 1600, 620], [pal[4], 700, 900, 360]].forEach(([col, x, y, r]) => {
+        const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col + "cc"); rg.addColorStop(1, col + "00"); g.fillStyle = rg; g.fillRect(0, 0, W, H); });
+      const disp = '"Unbounded","Arial Black",sans-serif', corpo = 'Inter,system-ui,sans-serif';
+      g.fillStyle = "#fff"; g.font = `800 34px ${corpo}`; g.fillText("HOME WRAPPED", 90, 150);
+      g.font = `900 120px ${disp}`; g.fillText(this.globali.periodo, 90, 300);
+      // prima la disposizione (per sapere quanto e' alto il riquadro), poi il disegno
+      const posti = []; let y = 0, col = 0;
+      for (const [k, v, largo] of this.globali.__riepilogo || []) {
+        if (!largo && col === 1) { posti.push([k, v, 110 + 440, y - 170, 400, false]); col = 0; continue; }
+        posti.push([k, v, 110, y, largo ? 860 : 400, largo]); y += 170; col = largo ? 0 : 1;
+      }
+      const alto = Math.min(1340, y + 60), y0 = Math.max(400, (H - alto) / 2 + 60);
+      g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.roundRect(60, y0 - 30, W - 120, alto, 48); g.fill();
+      for (const [k, v, x, yy, w, largo] of posti) {
+        if (yy + 140 > alto) break;
+        g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 28px ${corpo}`; g.fillText(k.toUpperCase(), x, y0 + yy + 50, w);
+        g.fillStyle = "#fff"; g.font = `800 ${largo ? 64 : 54}px ${disp}`; g.fillText(v, x, y0 + yy + 122, w);
+      }
+      g.fillStyle = "rgba(255,255,255,.7)"; g.font = `600 28px ${corpo}`; g.fillText(it ? "Il mio anno in casa con Home Assistant" : "My year at home with Home Assistant", 90, H - 90);
+      const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+      const nome = `home-wrapped-${this.globali.periodo.replace(/\s+/g, "-")}.png`;
+      try {
+        const f = new File([blob], nome, { type: "image/png" });
+        if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: "Home Wrapped" }); return; }
+      } catch (e) { if (e?.name === "AbortError") return; }
+      const url = URL.createObjectURL(blob);
+      this._foglio(`<img src="${url}" alt="Home Wrapped"><p>${it ? "Tieni premuto sull'immagine (o tasto destro) per salvarla." : "Long-press (or right-click) the image to save it."}</p><a class="cta chiaro" href="${url}" download="${esc(nome)}">${it ? "Scarica" : "Download"}</a>`);
+    }
+
+    // musica sintetizzata (niente file, niente diritti): accordi morbidi + arpeggio leggero, parte solo col tocco
+    musicaOnOff() {
+      if (this._audio) { this._audio.close(); this._audio = null; return false; }
+      const A = new (window.AudioContext || window.webkitAudioContext)(); this._audio = A;
+      const master = A.createGain(); master.gain.value = 0; master.connect(A.destination);
+      master.gain.linearRampToValueAtTime(0.18, A.currentTime + 2);
+      const filtro = A.createBiquadFilter(); filtro.type = "lowpass"; filtro.frequency.value = 1400; filtro.connect(master);
+      const eco = A.createDelay(); eco.delayTime.value = 0.36; const fb = A.createGain(); fb.gain.value = 0.32;
+      eco.connect(fb); fb.connect(eco); eco.connect(filtro);
+      const accordi = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 52, 55, 60], [55, 59, 62, 67]]; // Am F C G
+      const hz = (m) => 440 * Math.pow(2, (m - 69) / 12), batt = 60 / 92;
+      const nota = (m, t, dur, vol, tipo = "triangle") => {
+        const o = A.createOscillator(), v = A.createGain(); o.type = tipo; o.frequency.value = hz(m);
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + 0.04); v.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        o.connect(v); v.connect(filtro); v.connect(eco); o.start(t); o.stop(t + dur + 0.1);
+      };
+      let t0 = A.currentTime + 0.1, giro = 0;
+      const programma = () => {
+        if (this._audio !== A) return;
+        while (t0 < A.currentTime + 4) {
+          const acc = accordi[giro % 4];
+          acc.forEach((m) => nota(m, t0, batt * 4, 0.05, "sine"));
+          nota(acc[0] - 12, t0, batt * 4, 0.09, "sine");
+          for (let k = 0; k < 8; k++) nota(acc[(k * 3) % 4] + 12, t0 + k * batt / 2, batt * 0.9, 0.035);
+          t0 += batt * 4; giro++;
+        }
+        setTimeout(programma, 1000);
+      };
+      programma();
+      return true;
+    }
     chiudi() { const f = this.alChiudi; this.remove(); if (f) f(); }
 
     vai(i) {
@@ -507,6 +644,20 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
   }
   customElements.define("home-wrapped-player", HomeWrappedPlayer);
 
+  // ---------- apertura comune a card e pannello ----------
+  // chiede i dati al websocket (autenticato), apre il lettore e, se le frasi dell'AI sono in preparazione,
+  // le richiede dopo 40 s e le aggiunge alle storie gia' aperte
+  async function avviaPlayer(hass, contenitore, { anno, mese = null, lang, extra = [], ...opz }) {
+    const chiedi = () => hass.callWS({ type: "home_wrapped/dati", anno, ...(mese ? { mese } : {}), lingua: lang, pagine_extra: extra });
+    const r = await chiedi();
+    const p = document.createElement("home-wrapped-player");
+    contenitore.appendChild(p);
+    p.apri({ pagine: r.pagine, valori: r.valori, anno: r.anno, mese: r.mese, dal: r.dal, lang, frasi: r.frasi,
+      diagnosi: r.diagnosi, musica: r.musica, ...opz });
+    if (r.frasi_attese) setTimeout(async () => { if (!p.isConnected) return; try { p.aggiungiFrasi((await chiedi()).frasi); } catch (e) { /* niente frasi */ } }, 40000);
+    return p;
+  }
+
   // ---------- la card nella dashboard ----------
   class HomeWrappedCard extends HTMLElement {
     setConfig(config) { this.config = config || {}; this._disegna(); }
@@ -542,10 +693,9 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       const err = this.shadowRoot.querySelector(".err");
       err.hidden = true;
       try {
-        const r = await this._hass.callWS({ type: "home_wrapped/dati", anno: this.anno, pagine_extra: this.config.pagine || [] });
-        const p = document.createElement("home-wrapped-player");
-        document.body.appendChild(p);
-        p.apri({ pagine: r.pagine, valori: r.valori, anno: r.anno, dal: r.dal, lang: this.lang });
+        const mese = this.config.mese === "precedente" ? ((new Date().getMonth() + 11) % 12) + 1 : +this.config.mese || null;
+        const anno = mese && this.config.mese === "precedente" && new Date().getMonth() === 0 ? new Date().getFullYear() - 1 : this.anno;
+        await avviaPlayer(this._hass, document.body, { anno, mese, lang: this.lang, extra: this.config.pagine || [] });
       } catch (e) {
         err.textContent = (this.lang === "it" ? "Non riesco a leggere i dati: " : "Could not load data: ") + (e?.message || e?.code || e);
         err.hidden = false;
@@ -555,7 +705,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
   customElements.define("home-wrapped-card", HomeWrappedCard);
 
   // ---------- pannello /home-wrapped: si apre a schermo intero (barra laterale, link della notifica, TV) ----------
-  // parametri: ?anno=2026  ?ciclo=1 (riparte da capo: per TV e screensaver)
+  // parametri: ?anno=2026  ?mese=10 (riepilogo mensile)  ?ciclo=1 (riparte da capo: per TV e screensaver)
   class HomeWrappedPanel extends HTMLElement {
     set hass(h) { const prima = this._hass; this._hass = h; if (!prima) this._avvia(); }
     set narrow(_) {} set route(_) {} set panel(_) {}
@@ -565,10 +715,8 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       const l = (this._hass.locale?.language || this._hass.language || "en").slice(0, 2), lang = l === "it" ? "it" : "en";
       this.style.cssText = "display:block;height:100vh;background:#05060a";
       try {
-        const r = await this._hass.callWS({ type: "home_wrapped/dati", anno });
-        const p = document.createElement("home-wrapped-player");
-        this.appendChild(p);
-        p.apri({ pagine: r.pagine, valori: r.valori, anno: r.anno, dal: r.dal, lang, ciclo: q.get("ciclo") === "1",
+        const mese = +q.get("mese") || null;
+        await avviaPlayer(this._hass, this, { anno, mese, lang, ciclo: q.get("ciclo") === "1",
           alChiudi: () => (history.length > 1 ? history.back() : location.assign("/")) });
       } catch (e) {
         this.textContent = (lang === "it" ? "Home Wrapped non disponibile: " : "Home Wrapped unavailable: ") + (e?.message || e?.code || e);

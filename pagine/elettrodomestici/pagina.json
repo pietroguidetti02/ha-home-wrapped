@@ -1,0 +1,122 @@
+{
+  "id": "elettrodomestici",
+  "ordine": 86,
+  "nome": {
+    "it": "Elettrodomestici",
+    "en": "Appliances"
+  },
+  "palette": [
+    "#06302f",
+    "#1a1240",
+    "#00e0a4",
+    "#5b3cff",
+    "#c6ff3d"
+  ],
+  "icone": [
+    "water",
+    "bolt",
+    "glow"
+  ],
+  "richiede_uno": [
+    "lavatrice",
+    "lavastoviglie",
+    "asciugatrice"
+  ],
+  "dati": {
+    "lavatrice": {
+      "tipo": "statistica",
+      "calcolo": "cicli",
+      "soglia": 100,
+      "fonte": {
+        "dominio": "sensor",
+        "device_class": "power",
+        "parole": [
+          "lavatrice",
+          "washing",
+          "washer",
+          "waschmaschine",
+          "lave-linge"
+        ]
+      }
+    },
+    "lavastoviglie": {
+      "tipo": "statistica",
+      "calcolo": "cicli",
+      "soglia": 100,
+      "fonte": {
+        "dominio": "sensor",
+        "device_class": "power",
+        "parole": [
+          "lavastoviglie",
+          "dishwasher",
+          "geschirr",
+          "lave-vaisselle"
+        ]
+      }
+    },
+    "asciugatrice": {
+      "tipo": "statistica",
+      "calcolo": "cicli",
+      "soglia": 100,
+      "fonte": {
+        "dominio": "sensor",
+        "device_class": "power",
+        "parole": [
+          "asciugatrice",
+          "dryer",
+          "trockner",
+          "seche-linge"
+        ]
+      }
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Elettrodomestici",
+        "en": "Appliances"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Hanno lavorato più di te",
+        "en": "They worked harder than you"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "lavatrice",
+          "etichetta": {
+            "it": "lavatrici",
+            "en": "laundry loads"
+          }
+        },
+        {
+          "valore": "lavastoviglie",
+          "etichetta": {
+            "it": "lavastoviglie",
+            "en": "dishwasher runs"
+          }
+        },
+        {
+          "valore": "asciugatrice",
+          "etichetta": {
+            "it": "asciugature",
+            "en": "dryer runs"
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Contati dai sensori di potenza: un ciclo inizia quando superano 100 W.",
+        "en": "Counted from power sensors: a cycle starts above 100 W."
+      }
+    }
+  ]
+}

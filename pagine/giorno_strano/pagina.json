@@ -1,0 +1,65 @@
+{
+  "id": "giorno_strano",
+  "ordine": 92,
+  "nome": {
+    "it": "Il giorno più strano",
+    "en": "The strangest day"
+  },
+  "palette": [
+    "#2b0a3d",
+    "#0a2a3d",
+    "#ff2fd1",
+    "#00e5ff",
+    "#ffe066"
+  ],
+  "icone": [
+    "star",
+    "glow"
+  ],
+  "richiede": [
+    "giorno"
+  ],
+  "dati": {
+    "giorno": {
+      "tipo": "giorno_strano"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Il giorno più strano",
+        "en": "The strangest day"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Il {giorno.giorno|data} la casa è impazzita",
+        "en": "On {giorno.giorno|data} your home went wild"
+      }
+    },
+    {
+      "tipo": "numero",
+      "valore": "giorno.volte",
+      "decimali": 1,
+      "unita": {
+        "it": "volte più movimentato del solito",
+        "en": "times busier than usual"
+      }
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "**{giorno.valore}** attivazioni contro una media di {giorno.media}. I colpevoli:",
+        "en": "**{giorno.valore}** activations against an average of {giorno.media}. The culprits:"
+      }
+    },
+    {
+      "tipo": "classifica",
+      "valore": "giorno.colpevoli",
+      "n": 3,
+      "ritardo": 1
+    }
+  ]
+}

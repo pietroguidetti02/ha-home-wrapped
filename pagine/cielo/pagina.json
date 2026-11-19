@@ -1,0 +1,134 @@
+{
+  "id": "cielo",
+  "ordine": 61,
+  "nome": {
+    "it": "Che tempo ha fatto",
+    "en": "What the sky did"
+  },
+  "palette": [
+    "#0b2f5a",
+    "#3a2a00",
+    "#4ea8de",
+    "#ffd000",
+    "#e0e0e0"
+  ],
+  "icone": [
+    "sun",
+    "drop",
+    "glow"
+  ],
+  "richiede_uno": [
+    "sole",
+    "pioggia",
+    "nebbia",
+    "neve"
+  ],
+  "dati": {
+    "sole": {
+      "tipo": "ore",
+      "fonte": "auto:meteo",
+      "stato": [
+        "sunny",
+        "clear-night"
+      ]
+    },
+    "pioggia": {
+      "tipo": "ore",
+      "fonte": "auto:meteo",
+      "stato": [
+        "rainy",
+        "pouring",
+        "lightning-rainy"
+      ]
+    },
+    "nebbia": {
+      "tipo": "ore",
+      "fonte": "auto:meteo",
+      "stato": "fog"
+    },
+    "neve": {
+      "tipo": "ore",
+      "fonte": "auto:meteo",
+      "stato": [
+        "snowy",
+        "snowy-rainy"
+      ]
+    },
+    "giorni_sole": {
+      "tipo": "formula",
+      "espressione": "sole / 24"
+    },
+    "giorni_pioggia": {
+      "tipo": "formula",
+      "espressione": "pioggia / 24"
+    },
+    "giorni_nebbia": {
+      "tipo": "formula",
+      "espressione": "nebbia / 24"
+    },
+    "giorni_neve": {
+      "tipo": "formula",
+      "espressione": "neve / 24"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Che tempo ha fatto",
+        "en": "What the sky did"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Sole, pioggia e nebbia",
+        "en": "Sun, rain and fog"
+      }
+    },
+    {
+      "tipo": "tiles",
+      "voci": [
+        {
+          "valore": "giorni_sole",
+          "etichetta": {
+            "it": "giorni di sereno",
+            "en": "clear days"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "giorni_pioggia",
+          "etichetta": {
+            "it": "giorni di pioggia",
+            "en": "rainy days"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "giorni_nebbia",
+          "etichetta": {
+            "it": "giorni di nebbia",
+            "en": "foggy days"
+          },
+          "decimali": 0
+        },
+        {
+          "valore": "giorni_neve",
+          "etichetta": {
+            "it": "giorni di neve",
+            "en": "snowy days"
+          },
+          "decimali": 0
+        }
+      ]
+    },
+    {
+      "tipo": "testo",
+      "testo": {
+        "it": "Ore sommate dallo stato del meteo, divise per 24.",
+        "en": "Hours from your weather entity, divided by 24."
+      }
+    }
+  ]
+}

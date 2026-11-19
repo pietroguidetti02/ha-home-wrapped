@@ -29,7 +29,8 @@
           "garage_door",
           "opening"
         ]
-      }
+      },
+      "confronto": true
     },
     "top": {
       "tipo": "classifica",
@@ -81,6 +82,10 @@
         "it": "aperture",
         "en": "openings"
       }
+    },
+    {
+      "tipo": "variazione",
+      "valore": "aperture"
     },
     {
       "tipo": "mesi",

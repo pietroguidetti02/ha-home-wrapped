@@ -29,10 +29,21 @@ def testi(hass: HomeAssistant, opzioni: dict, anno: int) -> tuple[str, str]:
     return titolo, testo
 
 
-async def async_invia(hass: HomeAssistant, opzioni: dict, anno: int) -> int:
+def testi_mese(hass: HomeAssistant, anno: int, mese: int) -> tuple[str, str]:
+    it = (hass.config.language or "").startswith("it")
+    nomi_it = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre",
+               "ottobre", "novembre", "dicembre"]
+    nomi_en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+               "November", "December"]
+    if it:
+        return f"Il tuo {nomi_it[mese - 1]} in casa 🏠", "Un minuto per vedere com'è andato il mese."
+    return f"Your {nomi_en[mese - 1]} at home 🏠", "One minute to see how the month went."
+
+
+async def async_invia(hass: HomeAssistant, opzioni: dict, anno: int, mese: int | None = None) -> int:
     """Manda la notifica a tutti i servizi scelti. Restituisce quanti invii sono riusciti."""
-    titolo, testo = testi(hass, opzioni, anno)
-    url = f"/{PANNELLO}?anno={anno}"
+    titolo, testo = testi_mese(hass, anno, mese) if mese else testi(hass, opzioni, anno)
+    url = f"/{PANNELLO}?anno={anno}" + (f"&mese={mese}" if mese else "")
     riusciti = 0
     for servizio in opzioni.get("notifica_servizi", []):
         dominio, _, nome = servizio.partition(".")
@@ -42,7 +53,7 @@ async def async_invia(hass: HomeAssistant, opzioni: dict, anno: int) -> int:
         try:
             await hass.services.async_call("notify", nome, {
                 "title": titolo, "message": testo,
-                "data": {"clickAction": url, "url": url, "tag": f"home_wrapped_{anno}", "group": "home_wrapped"},
+                "data": {"clickAction": url, "url": url, "tag": f"home_wrapped_{anno}_{mese or 0}", "group": "home_wrapped"},
             }, blocking=True)
             riusciti += 1
         except Exception as err:  # noqa: BLE001 - un telefono spento non deve bloccare gli altri
@@ -56,10 +67,13 @@ class Notifica:
         self.opzioni = opzioni
         self.store: Store = Store(hass, 1, f"{DOMAIN}.notifica")
         self.inviate: list[int] = []
+        self.inviate_mesi: list[str] = []
         self._annulla = None
 
     async def async_avvia(self) -> None:
-        self.inviate = (await self.store.async_load() or {}).get("inviate", [])
+        salvato = await self.store.async_load() or {}
+        self.inviate = salvato.get("inviate", [])
+        self.inviate_mesi = salvato.get("mesi", [])
         self.programma()
 
     @callback
@@ -67,7 +81,8 @@ class Notifica:
         if self._annulla:
             self._annulla()
             self._annulla = None
-        if not self.opzioni.get("notifica_attiva") or not self.opzioni.get("notifica_servizi"):
+        if not (self.opzioni.get("notifica_attiva") or self.opzioni.get("notifica_mensile")) \
+                or not self.opzioni.get("notifica_servizi"):
             return
         ora = self.opzioni.get("notifica_ora") or PREDEFINITI["notifica_ora"]
         try:
@@ -86,6 +101,13 @@ class Notifica:
     def _controlla(self, ora: datetime) -> None:
         """Ogni giorno all'ora scelta: se e' il giorno giusto e quest'anno non e' ancora partita, la manda."""
         oggi = dt_util.as_local(ora)
+        if self.opzioni.get("notifica_mensile") and oggi.day == 1:  # il 1 del mese: riepilogo del mese appena finito
+            anno_m, mese_m = (oggi.year, oggi.month - 1) if oggi.month > 1 else (oggi.year - 1, 12)
+            if f"{anno_m}-{mese_m}" not in self.inviate_mesi:
+                self.inviate_mesi = [*self.inviate_mesi[-23:], f"{anno_m}-{mese_m}"]
+                self.hass.async_create_task(self._invia(anno_m, mese_m))
+        if not self.opzioni.get("notifica_attiva"):
+            return
         giorno = self.opzioni.get("notifica_giorno") or PREDEFINITI["notifica_giorno"]
         if f"{oggi.month:02d}-{oggi.day:02d}" != giorno.strip():
             return
@@ -95,7 +117,7 @@ class Notifica:
         self.inviate.append(anno)
         self.hass.async_create_task(self._invia(anno))
 
-    async def _invia(self, anno: int) -> None:
-        await self.store.async_save({"inviate": self.inviate})
-        n = await async_invia(self.hass, self.opzioni, anno)
-        _LOGGER.info("Notifica Home Wrapped %s inviata a %s servizi", anno, n)
+    async def _invia(self, anno: int, mese: int | None = None) -> None:
+        await self.store.async_save({"inviate": self.inviate, "mesi": self.inviate_mesi})
+        n = await async_invia(self.hass, self.opzioni, anno, mese)
+        _LOGGER.info("Notifica Home Wrapped %s/%s inviata a %s servizi", anno, mese or "anno", n)

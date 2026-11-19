@@ -25,7 +25,8 @@
       "fonte": {
         "dominio": "media_player"
       },
-      "stato": "playing"
+      "stato": "playing",
+      "confronto": true
     },
     "top": {
       "tipo": "classifica",
@@ -53,6 +54,10 @@
         "en": "hours of playback"
       },
       "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "ore"
     },
     {
       "tipo": "testo",

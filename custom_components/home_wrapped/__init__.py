@@ -29,6 +29,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from .const import CARTELLA_UTENTE, DOMAIN, PANNELLO, URL_BASE
+from .ai import Frasi
 from .contatori import Contatori
 from .notifica import Notifica, async_invia
 from .raccolta import Raccolta
@@ -94,7 +95,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     raccolta.opzioni = dict(entry.options)
     notifica = Notifica(hass, dict(entry.options))
     await notifica.async_avvia()
-    dati.update(contatori=contatori, raccolta=raccolta, notifica=notifica, incluse=incluse, opzioni=dict(entry.options))
+    frasi = Frasi(hass)
+    frasi.opzioni = dict(entry.options)
+    dati.update(contatori=contatori, raccolta=raccolta, notifica=notifica, frasi=frasi, incluse=incluse,
+                opzioni=dict(entry.options))
     await _pannello(hass, entry.options)
     entry.async_on_unload(entry.add_update_listener(_opzioni_cambiate))
     return True
@@ -105,6 +109,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if c := dati.pop("contatori", None):
         await c.async_ferma()
     dati.pop("raccolta", None)
+    dati.pop("frasi", None)
     if n := dati.pop("notifica", None):
         n.ferma()
     async_remove_panel(hass, PANNELLO)
@@ -133,6 +138,8 @@ async def _opzioni_cambiate(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if n := dati.get("notifica"):
         n.opzioni = dict(entry.options)
         n.programma()
+    if f := dati.get("frasi"):
+        f.opzioni = dict(entry.options)
     await _pannello(hass, entry.options)
 
 
@@ -152,6 +159,8 @@ async def _invia_notifica(call: ServiceCall) -> None:
 @websocket_api.websocket_command({
     vol.Required("type"): "home_wrapped/dati",
     vol.Optional("anno"): vol.All(vol.Coerce(int), vol.Range(min=2000, max=2100)),
+    vol.Optional("mese"): vol.All(vol.Coerce(int), vol.Range(min=1, max=12)),
+    vol.Optional("lingua", default="en"): vol.All(str, vol.Length(max=10)),
     vol.Optional("pagine_extra", default=[]): vol.All(cv.ensure_list, [dict], vol.Length(max=MAX_PAGINE_EXTRA)),
 })
 @websocket_api.async_response
@@ -164,14 +173,30 @@ async def ws_dati(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         return
     utente = await hass.async_add_executor_job(_leggi_pagine_utente, Path(hass.config.path(CARTELLA_UTENTE, "pagine")))
     extra = [dict(p, origine="card", ordine=p.get("ordine", 600)) for p in msg["pagine_extra"] if p.get("id")]
-    spente = set(dati.get("opzioni", {}).get("pagine_spente", []))
+    opzioni = dati.get("opzioni", {})
+    spente = set(opzioni.get("pagine_spente", []))
     per_id: dict[str, dict] = {}
     for p in dati["incluse"] + utente + extra:   # stesso id = la pagina dopo sostituisce quella prima
         per_id[p["id"]] = p
-    pagine = sorted((p for p in per_id.values() if p["id"] not in spente), key=lambda p: p.get("ordine", 500))
+    privacy = not opzioni.get("classifiche_persone", True)  # pagine con "privacy": true (chi fa cosa in famiglia)
+    pagine = sorted((p for p in per_id.values() if p["id"] not in spente and not (privacy and p.get("privacy"))),
+                    key=lambda p: p.get("ordine", 500))
+    mese = msg.get("mese")
+    if mese:  # nel riepilogo mensile restano fuori le pagine solo annuali
+        pagine = [p for p in pagine if not p.get("solo_anno")]
     eventi, campi = _eventi_delle_pagine(pagine)
     dati["contatori"].aggiungi_eventi(eventi, campi)
-    anno = msg.get("anno") or dt_util.now().year
-    risultato = await raccolta.async_calcola(anno, pagine)
-    connection.send_result(msg["id"], {"pagine": pagine, **risultato})
+    ora = dt_util.now()
+    anno = msg.get("anno") or ora.year
+    risultato = await raccolta.async_calcola(anno, pagine, mese)
+    lang = "it" if msg["lingua"].startswith("it") else "en"
+    attuale = anno == ora.year and (not mese or mese == ora.month)
+    mostrate = [pid for pid, d in risultato["diagnosi"].items()
+                if len(d["mancano"]) < len(d["fonti"]) or not d["fonti"]]
+    frasi = await dati["frasi"].async_frasi(f"{anno}-{mese or 0}", attuale, lang, risultato["valori"], mostrate)
+    connection.send_result(msg["id"], {
+        "pagine": pagine, **risultato, "frasi": frasi or {},
+        "frasi_attese": bool(opzioni.get("ai_attiva")) and not frasi,
+        "musica": opzioni.get("musica", "sintetizzata"),
+    })
 

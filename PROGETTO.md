@@ -57,6 +57,19 @@ traduzioni it/en per config, opzioni e servizi, `formula` valutata con ast (MAI 
 - anteprima.html in Edge headless, verticale 480x860 e orizzontale 1280x720 (solare, luci, casa al neon, riepilogo).
 - NON ancora provato installato in una HA vera (config flow, contatori, pannello, notifica).
 
+## Aggiunte del 19/11/2026 (sera)
+- Immagine da condividere (blocco `condividi`, canvas 1080x1920; navigator.share se c'e', altrimenti foglio con immagine + Scarica).
+- Frasi AI (`ai.py`): `ai_task.generate_data`, spente di base, in background, salvate in .storage/home_wrapped.frasi (24 h);
+  il lettore le richiede dopo 40 s (`frasi_attese`). Qui l'entita' e' ai_task.google_ai_task (Gemini, cloud).
+- Confronto: dato con `"confronto": true` -> `_prec`/`_var`, blocco `variazione`. Mese: `?mese=N`, card `mese: precedente`,
+  notifica mensile il 1 del mese; i conteggi del mese vengono da "g" (ingressi in stati attivi) e "sm" (secondi per mese).
+- Contatori: `registra()` comune a diretta e recupero dal recorder (history.get_significant_states, solo al primo avvio
+  dell'anno), user_id del contesto per "chi fa cosa", rientro piu' tardi per persona, dominio weather.
+- Musica: WebAudio (Am F C G, arpeggio + eco), solo dopo il tocco su ♪. Diagnosi: ⓘ nel lettore e passo "Cosa ho trovato" in Configura.
+- Provati nel container: tempo diviso per mese a cavallo di mezzanotte, rientro alle 03:12, azioni utente, cicli lavatrice
+  (3 su dati finti), serie giornaliera, giorno strano, formula; import di tutti i moduli. Anteprima: luci con ▼8% e frase AI,
+  giorno strano, famiglia in orizzontale, immagine da condividere.
+
 ## Prossimi passi
 - [ ] Provare installata nella HA di casa (`python build.py --ha`, riavvio, aggiungere l'integrazione) e
       controllare log, pannello, card, notifica di prova.

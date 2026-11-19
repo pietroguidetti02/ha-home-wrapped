@@ -24,7 +24,8 @@
     "pioggia": {
       "tipo": "statistica",
       "fonte": "auto:pioggia",
-      "calcolo": "totale"
+      "calcolo": "totale",
+      "confronto": true
     },
     "bagnato": {
       "tipo": "statistica",
@@ -53,6 +54,10 @@
         "en": "mm of rain"
       },
       "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "pioggia"
     },
     {
       "tipo": "tiles",

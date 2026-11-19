@@ -19,7 +19,8 @@
           "pagine": "Pagine da nascondere",
           "salva": "Salva e chiudi",
           "notifica": "Notifica annuale",
-          "aspetto": "Aspetto"
+          "aspetto": "Aspetto",
+          "diagnosi": "Cosa ho trovato"
         }
       },
       "fonti": {
@@ -51,14 +52,31 @@
           "notifica_giorno": "Giorno (MM-GG)",
           "notifica_ora": "Ora",
           "notifica_titolo": "Titolo (vuoto = predefinito)",
-          "notifica_testo": "Testo (vuoto = predefinito)"
+          "notifica_testo": "Testo (vuoto = predefinito)",
+          "notifica_mensile": "Anche un riepilogo ogni mese (il 1° del mese)"
         }
       },
       "aspetto": {
         "title": "Aspetto",
-        "description": "La pagina /home-wrapped si apre sempre a schermo intero; per la TV aggiungi ?ciclo=1 all'indirizzo.",
+        "description": "La pagina /home-wrapped si apre sempre a schermo intero; per la TV aggiungi ?ciclo=1. Frasi AI: all'agente scelto arrivano i numeri e i nomi delle storie (se è un servizio cloud, escono di casa).",
         "data": {
-          "barra_laterale": "Mostra nella barra laterale"
+          "barra_laterale": "Mostra nella barra laterale",
+          "classifiche_persone": "Storie per persona (chi accende più luci, chi rientra più tardi)",
+          "musica": "Musica di sottofondo (parte solo toccando ♪)",
+          "ai_attiva": "Frasi scritte dall'AI",
+          "ai_entita": "Agente AI da usare (vuoto = predefinito)"
+        }
+      },
+      "diagnosi": {
+        "title": "Cosa ho trovato",
+        "description": "{elenco}"
+      }
+    },
+    "selector": {
+      "musica": {
+        "options": {
+          "sintetizzata": "Sintetizzata (nessun file)",
+          "nessuna": "Nessuna"
         }
       }
     }

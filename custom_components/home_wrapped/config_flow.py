@@ -36,7 +36,7 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         return self.opzioni
 
     async def async_step_init(self, user_input=None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["notifica", "aspetto", "fonti", "pagine", "salva"])
+        return self.async_show_menu(step_id="init", menu_options=["notifica", "aspetto", "fonti", "pagine", "diagnosi", "salva"])
 
     async def async_step_notifica(self, user_input=None) -> ConfigFlowResult:
         """La notifica annuale "Il tuo Wrapped e' pronto" (come Spotify)."""
@@ -54,6 +54,7 @@ class HomeWrappedOptionsFlow(OptionsFlow):
                 selector.SelectSelectorConfig(options=servizi, multiple=True, mode=selector.SelectSelectorMode.LIST)),
             vol.Required("notifica_giorno", default=o.get("notifica_giorno", "12-01")): selector.TextSelector(),
             vol.Required("notifica_ora", default=o.get("notifica_ora", "18:00:00")): selector.TimeSelector(),
+            vol.Required("notifica_mensile", default=o.get("notifica_mensile", False)): selector.BooleanSelector(),
             vol.Optional("notifica_titolo", description={"suggested_value": o.get("notifica_titolo")}): selector.TextSelector(),
             vol.Optional("notifica_testo", description={"suggested_value": o.get("notifica_testo")}): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)),
@@ -67,8 +68,44 @@ class HomeWrappedOptionsFlow(OptionsFlow):
             return await self.async_step_init()
         schema = vol.Schema({
             vol.Required("barra_laterale", default=o.get("barra_laterale", True)): selector.BooleanSelector(),
+            vol.Required("classifiche_persone", default=o.get("classifiche_persone", True)): selector.BooleanSelector(),
+            vol.Required("musica", default=o.get("musica", "sintetizzata")): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=["sintetizzata", "nessuna"], translation_key="musica",
+                                              mode=selector.SelectSelectorMode.LIST)),
+            vol.Required("ai_attiva", default=o.get("ai_attiva", False)): selector.BooleanSelector(),
+            vol.Optional("ai_entita", description={"suggested_value": o.get("ai_entita")}): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")),
         })
         return self.async_show_form(step_id="aspetto", data_schema=schema)
+
+    async def async_step_diagnosi(self, user_input=None) -> ConfigFlowResult:
+        """Cosa ha trovato Home Wrapped: per ogni storia, se compare e perche' no."""
+        if user_input is not None:
+            return await self.async_step_init()
+        dati = self.hass.data.get(DOMAIN, {})
+        lingua_it = (self.hass.config.language or "").startswith("it")
+        righe = []
+        if (r := dati.get("raccolta")) is not None:
+            from homeassistant.util import dt as dt_util  # noqa: PLC0415
+            ris = await r.async_calcola(dt_util.now().year, dati.get("incluse", []))
+            for p in dati.get("incluse", []):
+                d = ris["diagnosi"].get(p["id"], {})
+                nome = p.get("nome", {}).get("it" if lingua_it else "en", p["id"])
+                fonti, mancano = d.get("fonti", {}), d.get("mancano", [])
+                if not fonti:
+                    righe.append(f"- ✅ {nome}")
+                elif len(mancano) < len(fonti):
+                    extra = f" ({', '.join(mancano)} {'senza dati' if lingua_it else 'without data'})" if mancano else ""
+                    righe.append(f"- ✅ {nome}{extra}")
+                else:
+                    trovate = sum(fonti.values())
+                    motivo = ((f"{trovate} entità trovate ma ancora nessun dato" if trovate else "nessuna entità adatta")
+                              if lingua_it else (f"{trovate} entities found but no data yet" if trovate else "no matching entities"))
+                    righe.append(f"- ❌ {nome}: {motivo}")
+            if ris.get("recuperati"):
+                righe.append(("\nRecuperati dal recorder: " if lingua_it else "\nRecovered from the recorder: ") + str(ris["recuperati"]))
+        return self.async_show_form(step_id="diagnosi", data_schema=vol.Schema({}),
+                                    description_placeholders={"elenco": "\n".join(righe) or "-"})
 
     async def async_step_fonti(self, user_input=None) -> ConfigFlowResult:
         """Entita' da usare al posto della scelta automatica (vuoto = automatico)."""

@@ -19,7 +19,8 @@
           "pagine": "Pages to hide",
           "salva": "Save and close",
           "notifica": "Yearly notification",
-          "aspetto": "Appearance"
+          "aspetto": "Appearance",
+          "diagnosi": "What I found"
         }
       },
       "fonti": {
@@ -51,14 +52,31 @@
           "notifica_giorno": "Day (MM-DD)",
           "notifica_ora": "Time",
           "notifica_titolo": "Title (empty = default)",
-          "notifica_testo": "Message (empty = default)"
+          "notifica_testo": "Message (empty = default)",
+          "notifica_mensile": "Also a monthly recap (on the 1st)"
         }
       },
       "aspetto": {
         "title": "Appearance",
-        "description": "The /home-wrapped page always opens full screen; for a TV add ?ciclo=1 to the address.",
+        "description": "The /home-wrapped page always opens full screen; for a TV add ?ciclo=1. AI captions: the chosen agent receives the stories' numbers and names (if it is a cloud service, they leave your home).",
         "data": {
-          "barra_laterale": "Show in the sidebar"
+          "barra_laterale": "Show in the sidebar",
+          "classifiche_persone": "Per-person stories (who switches most lights, latest homecoming)",
+          "musica": "Background music (starts only when tapping ♪)",
+          "ai_attiva": "Captions written by AI",
+          "ai_entita": "AI agent to use (empty = default)"
+        }
+      },
+      "diagnosi": {
+        "title": "What I found",
+        "description": "{elenco}"
+      }
+    },
+    "selector": {
+      "musica": {
+        "options": {
+          "sintetizzata": "Synthesized (no files)",
+          "nessuna": "None"
         }
       }
     }

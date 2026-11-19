@@ -24,7 +24,8 @@
     "prodotti": {
       "tipo": "statistica",
       "fonte": "energia:solare",
-      "calcolo": "totale"
+      "calcolo": "totale",
+      "confronto": true
     },
     "immessa": {
       "tipo": "statistica",
@@ -65,6 +66,11 @@
         "en": "kWh from the sun"
       },
       "decimali": 0
+    },
+    {
+      "tipo": "variazione",
+      "valore": "prodotti",
+      "meglio": "piu"
     },
     {
       "tipo": "anello",

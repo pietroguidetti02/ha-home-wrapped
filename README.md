@@ -26,6 +26,18 @@ HACS → ⋮ → Custom repositories → add this repository's URL as *Integrati
 `custom_components/home_wrapped` into your `config/custom_components` folder and restart.
 </details>
 
+## Highlights
+
+- **Share card**: the last story makes a 1080×1920 image of your year, ready for WhatsApp or Instagram stories.
+- **AI captions** (optional, off by default): your Home Assistant AI agent (`ai_task`) writes a witty line for each story.
+  Only the stories' numbers and names are sent to it.
+- **This year vs last year**: ▲/▼ chips on lights, consumption, solar, doors, rain, TV (from the second year, or right
+  away for statistics you already have).
+- **Monthly recap**: `/home-wrapped?mese=10`, a card with `mese: precedente`, and an optional notification on the 1st.
+- **Background music**: a soft synthesized loop (no files), only when you tap ♪.
+- **What I found** (ⓘ in the stories and *Configure → What I found*): which stories are hidden and why.
+- **Catch-up on install**: the days still in the recorder (usually the last 10) are counted right away.
+
 ## The yearly notification
 
 **Configure → Yearly notification**: choose the day (default December 1st), the time and which `notify`
@@ -52,6 +64,13 @@ Each story appears only if your home has the data for it:
 | Internet: ads blocked, average speed | Pi-hole, Speedtest |
 | People: who stayed home the most | `person` |
 | TV & media: hours of playback | `media_player` |
+| Water and gas, day by day | Energy dashboard |
+| What the sky did: clear, rainy, foggy, snowy days | `weather` entity |
+| Appliances: laundry, dishwasher and dryer cycles | power sensors named washer / dishwasher / dryer |
+| Car: km driven, % of a trip around the world | odometer sensor |
+| Home robots: vacuum and mower hours | `vacuum`, `lawn_mower` |
+| Who does what (who switches most lights, latest homecoming) — can be turned off | manual actions, `person` |
+| The strangest day of the year and its culprits | all counters |
 | Your smart home personality (Night Owl, Eco Hero, Sky Watcher…) and a summary card | all of the above |
 
 Sources found automatically can be changed in **Configure → Data sources**, and any story can be hidden in
@@ -79,6 +98,7 @@ which ends with a ready-to-use prompt for ChatGPT, Claude or Gemini.
 ```yaml
 type: custom:home-wrapped-card
 anno: 2026            # optional, default: current year (previous year until January 15)
+mese: precedente      # optional: monthly recap (a number 1-12, or "precedente" = last month)
 titolo: Our 2026      # optional
 pagine: []            # optional extra stories, see docs/PAGINE.md
 ```

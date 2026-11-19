@@ -27,8 +27,8 @@
     {
       "tipo": "titolone",
       "testo": {
-        "it": "La tua casa nel {anno}",
-        "en": "Your home in {anno}"
+        "it": "La tua casa {nel_periodo}",
+        "en": "Your home {nel_periodo}"
       }
     },
     {

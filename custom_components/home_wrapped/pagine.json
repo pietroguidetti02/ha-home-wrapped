@@ -28,8 +28,8 @@
    {
     "tipo": "titolone",
     "testo": {
-     "it": "La tua casa nel {anno}",
-     "en": "Your home in {anno}"
+     "it": "La tua casa {nel_periodo}",
+     "en": "Your home {nel_periodo}"
     }
    },
    {
@@ -185,7 +185,8 @@
     "tipo": "ore",
     "fonte": {
      "dominio": "light"
-    }
+    },
+    "confronto": true
    },
    "volte": {
     "tipo": "conteggio",
@@ -218,6 +219,10 @@
      "en": "hours of light on"
     },
     "decimali": 0
+   },
+   {
+    "tipo": "variazione",
+    "valore": "ore"
    },
    {
     "tipo": "testo",
@@ -484,7 +489,8 @@
    "prodotti": {
     "tipo": "statistica",
     "fonte": "energia:solare",
-    "calcolo": "totale"
+    "calcolo": "totale",
+    "confronto": true
    },
    "immessa": {
     "tipo": "statistica",
@@ -525,6 +531,11 @@
      "en": "kWh from the sun"
     },
     "decimali": 0
+   },
+   {
+    "tipo": "variazione",
+    "valore": "prodotti",
+    "meglio": "piu"
    },
    {
     "tipo": "anello",
@@ -657,7 +668,8 @@
    "totale": {
     "tipo": "statistica",
     "fonte": "energia:rete",
-    "calcolo": "totale"
+    "calcolo": "totale",
+    "confronto": true
    },
    "mesi": {
     "tipo": "statistica",
@@ -692,6 +704,11 @@
     "decimali": 0
    },
    {
+    "tipo": "variazione",
+    "valore": "totale",
+    "meglio": "meno"
+   },
+   {
     "tipo": "andamento",
     "valore": "giorni",
     "unita": " kWh",
@@ -707,6 +724,93 @@
      "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
      "en": "Enough to charge **{telefoni|0}** phones."
     }
+   }
+  ]
+ },
+ {
+  "id": "acqua_gas",
+  "ordine": 57,
+  "nome": {
+   "it": "Acqua e gas",
+   "en": "Water and gas"
+  },
+  "palette": [
+   "#04263f",
+   "#2a1600",
+   "#2ec4ff",
+   "#ff8a00",
+   "#90e0ef"
+  ],
+  "icone": [
+   "drop",
+   "flame",
+   "rise"
+  ],
+  "richiede_uno": [
+   "acqua",
+   "gas"
+  ],
+  "dati": {
+   "acqua": {
+    "tipo": "statistica",
+    "fonte": "energia:acqua",
+    "calcolo": "totale",
+    "confronto": true
+   },
+   "gas": {
+    "tipo": "statistica",
+    "fonte": "energia:gas",
+    "calcolo": "totale",
+    "confronto": true
+   },
+   "acqua_giorni": {
+    "tipo": "statistica",
+    "fonte": "energia:acqua",
+    "calcolo": "giorni"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Acqua e gas",
+     "en": "Water and gas"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "acqua",
+      "etichetta": {
+       "it": "acqua (unità del contatore)",
+       "en": "water (meter units)"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "gas",
+      "etichetta": {
+       "it": "gas (unità del contatore)",
+       "en": "gas (meter units)"
+      },
+      "decimali": 0
+     }
+    ]
+   },
+   {
+    "tipo": "variazione",
+    "valore": "acqua",
+    "meglio": "meno"
+   },
+   {
+    "tipo": "andamento",
+    "valore": "acqua_giorni",
+    "etichetta_max": {
+     "it": "picco",
+     "en": "peak"
+    },
+    "decimali": 0
    }
   ]
  },
@@ -736,7 +840,8 @@
    "pioggia": {
     "tipo": "statistica",
     "fonte": "auto:pioggia",
-    "calcolo": "totale"
+    "calcolo": "totale",
+    "confronto": true
    },
    "bagnato": {
     "tipo": "statistica",
@@ -767,6 +872,10 @@
     "decimali": 0
    },
    {
+    "tipo": "variazione",
+    "valore": "pioggia"
+   },
+   {
     "tipo": "tiles",
     "voci": [
      {
@@ -791,6 +900,140 @@
     "testo": {
      "it": "Una piscina profonda **{pioggia|x0.1|0} cm** sul tetto.",
      "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof."
+    }
+   }
+  ]
+ },
+ {
+  "id": "cielo",
+  "ordine": 61,
+  "nome": {
+   "it": "Che tempo ha fatto",
+   "en": "What the sky did"
+  },
+  "palette": [
+   "#0b2f5a",
+   "#3a2a00",
+   "#4ea8de",
+   "#ffd000",
+   "#e0e0e0"
+  ],
+  "icone": [
+   "sun",
+   "drop",
+   "glow"
+  ],
+  "richiede_uno": [
+   "sole",
+   "pioggia",
+   "nebbia",
+   "neve"
+  ],
+  "dati": {
+   "sole": {
+    "tipo": "ore",
+    "fonte": "auto:meteo",
+    "stato": [
+     "sunny",
+     "clear-night"
+    ]
+   },
+   "pioggia": {
+    "tipo": "ore",
+    "fonte": "auto:meteo",
+    "stato": [
+     "rainy",
+     "pouring",
+     "lightning-rainy"
+    ]
+   },
+   "nebbia": {
+    "tipo": "ore",
+    "fonte": "auto:meteo",
+    "stato": "fog"
+   },
+   "neve": {
+    "tipo": "ore",
+    "fonte": "auto:meteo",
+    "stato": [
+     "snowy",
+     "snowy-rainy"
+    ]
+   },
+   "giorni_sole": {
+    "tipo": "formula",
+    "espressione": "sole / 24"
+   },
+   "giorni_pioggia": {
+    "tipo": "formula",
+    "espressione": "pioggia / 24"
+   },
+   "giorni_nebbia": {
+    "tipo": "formula",
+    "espressione": "nebbia / 24"
+   },
+   "giorni_neve": {
+    "tipo": "formula",
+    "espressione": "neve / 24"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Che tempo ha fatto",
+     "en": "What the sky did"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Sole, pioggia e nebbia",
+     "en": "Sun, rain and fog"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "giorni_sole",
+      "etichetta": {
+       "it": "giorni di sereno",
+       "en": "clear days"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "giorni_pioggia",
+      "etichetta": {
+       "it": "giorni di pioggia",
+       "en": "rainy days"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "giorni_nebbia",
+      "etichetta": {
+       "it": "giorni di nebbia",
+       "en": "foggy days"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "giorni_neve",
+      "etichetta": {
+       "it": "giorni di neve",
+       "en": "snowy days"
+      },
+      "decimali": 0
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Ore sommate dallo stato del meteo, divise per 24.",
+     "en": "Hours from your weather entity, divided by 24."
     }
    }
   ]
@@ -893,7 +1136,8 @@
       "garage_door",
       "opening"
      ]
-    }
+    },
+    "confronto": true
    },
    "top": {
     "tipo": "classifica",
@@ -945,6 +1189,10 @@
      "it": "aperture",
      "en": "openings"
     }
+   },
+   {
+    "tipo": "variazione",
+    "valore": "aperture"
    },
    {
     "tipo": "mesi",
@@ -1297,6 +1545,294 @@
   ]
  },
  {
+  "id": "elettrodomestici",
+  "ordine": 86,
+  "nome": {
+   "it": "Elettrodomestici",
+   "en": "Appliances"
+  },
+  "palette": [
+   "#06302f",
+   "#1a1240",
+   "#00e0a4",
+   "#5b3cff",
+   "#c6ff3d"
+  ],
+  "icone": [
+   "water",
+   "bolt",
+   "glow"
+  ],
+  "richiede_uno": [
+   "lavatrice",
+   "lavastoviglie",
+   "asciugatrice"
+  ],
+  "dati": {
+   "lavatrice": {
+    "tipo": "statistica",
+    "calcolo": "cicli",
+    "soglia": 100,
+    "fonte": {
+     "dominio": "sensor",
+     "device_class": "power",
+     "parole": [
+      "lavatrice",
+      "washing",
+      "washer",
+      "waschmaschine",
+      "lave-linge"
+     ]
+    }
+   },
+   "lavastoviglie": {
+    "tipo": "statistica",
+    "calcolo": "cicli",
+    "soglia": 100,
+    "fonte": {
+     "dominio": "sensor",
+     "device_class": "power",
+     "parole": [
+      "lavastoviglie",
+      "dishwasher",
+      "geschirr",
+      "lave-vaisselle"
+     ]
+    }
+   },
+   "asciugatrice": {
+    "tipo": "statistica",
+    "calcolo": "cicli",
+    "soglia": 100,
+    "fonte": {
+     "dominio": "sensor",
+     "device_class": "power",
+     "parole": [
+      "asciugatrice",
+      "dryer",
+      "trockner",
+      "seche-linge"
+     ]
+    }
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Elettrodomestici",
+     "en": "Appliances"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Hanno lavorato più di te",
+     "en": "They worked harder than you"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "lavatrice",
+      "etichetta": {
+       "it": "lavatrici",
+       "en": "laundry loads"
+      }
+     },
+     {
+      "valore": "lavastoviglie",
+      "etichetta": {
+       "it": "lavastoviglie",
+       "en": "dishwasher runs"
+      }
+     },
+     {
+      "valore": "asciugatrice",
+      "etichetta": {
+       "it": "asciugature",
+       "en": "dryer runs"
+      }
+     }
+    ]
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Contati dai sensori di potenza: un ciclo inizia quando superano 100 W.",
+     "en": "Counted from power sensors: a cycle starts above 100 W."
+    }
+   }
+  ]
+ },
+ {
+  "id": "auto",
+  "ordine": 87,
+  "nome": {
+   "it": "Auto",
+   "en": "Car"
+  },
+  "palette": [
+   "#101820",
+   "#1d0b3b",
+   "#00e5ff",
+   "#ff2fd1",
+   "#c6ff3d"
+  ],
+  "icone": [
+   "car",
+   "bolt",
+   "rise"
+  ],
+  "richiede": [
+   "km"
+  ],
+  "dati": {
+   "km": {
+    "tipo": "statistica",
+    "calcolo": "totale",
+    "confronto": true,
+    "fonte": {
+     "dominio": "sensor",
+     "device_class": "distance",
+     "parole": [
+      "odometer",
+      "odometro",
+      "contachilometri",
+      "mileage",
+      "kilometerstand",
+      "chilometraggio"
+     ]
+    }
+   },
+   "giri": {
+    "tipo": "formula",
+    "espressione": "km / 40075 * 100"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "In auto",
+     "en": "On the road"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "km",
+    "unita": {
+     "it": "km percorsi",
+     "en": "km driven"
+    },
+    "decimali": 0
+   },
+   {
+    "tipo": "variazione",
+    "valore": "km"
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "Il **{giri|0}%** di un giro del mondo.",
+     "en": "**{giri|0}%** of a trip around the world."
+    }
+   }
+  ]
+ },
+ {
+  "id": "robot",
+  "ordine": 88,
+  "nome": {
+   "it": "Robot di casa",
+   "en": "Home robots"
+  },
+  "palette": [
+   "#0f2a1a",
+   "#141a3a",
+   "#7dff9b",
+   "#1db0ff",
+   "#ffffff"
+  ],
+  "icone": [
+   "gear",
+   "leaf",
+   "glow"
+  ],
+  "richiede_uno": [
+   "aspirapolvere",
+   "tosaerba"
+  ],
+  "dati": {
+   "aspirapolvere": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "vacuum"
+    },
+    "stato": "cleaning"
+   },
+   "pulizie": {
+    "tipo": "conteggio",
+    "fonte": {
+     "dominio": "vacuum"
+    },
+    "stato": "cleaning"
+   },
+   "tosaerba": {
+    "tipo": "ore",
+    "fonte": {
+     "dominio": "lawn_mower"
+    },
+    "stato": "mowing"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Robot di casa",
+     "en": "Home robots"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "I tuoi aiutanti instancabili",
+     "en": "Your tireless helpers"
+    }
+   },
+   {
+    "tipo": "tiles",
+    "voci": [
+     {
+      "valore": "aspirapolvere",
+      "etichetta": {
+       "it": "ore di aspirapolvere",
+       "en": "hours vacuuming"
+      },
+      "decimali": 0
+     },
+     {
+      "valore": "pulizie",
+      "etichetta": {
+       "it": "pulizie",
+       "en": "cleanings"
+      }
+     },
+     {
+      "valore": "tosaerba",
+      "etichetta": {
+       "it": "ore di tosaerba",
+       "en": "hours mowing"
+      },
+      "decimali": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "persone",
   "ordine": 90,
   "nome": {
@@ -1360,6 +1896,146 @@
   ]
  },
  {
+  "id": "famiglia",
+  "ordine": 91,
+  "privacy": true,
+  "nome": {
+   "it": "Chi fa cosa in famiglia",
+   "en": "Who does what"
+  },
+  "palette": [
+   "#3b1d00",
+   "#2a0b3a",
+   "#ff9f1c",
+   "#ff3fa4",
+   "#ffe066"
+  ],
+  "icone": [
+   "user",
+   "heart",
+   "rise"
+  ],
+  "richiede_uno": [
+   "azioni",
+   "rientri"
+  ],
+  "dati": {
+   "azioni": {
+    "tipo": "azioni_persone",
+    "domini": [
+     "light",
+     "switch",
+     "cover"
+    ]
+   },
+   "rientri": {
+    "tipo": "rientri"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "In famiglia",
+     "en": "In the family"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "{azioni.0.nome} non sta mai fermo",
+     "en": "{azioni.0.nome} never sits still"
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "azioni",
+    "n": 4
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 1.2,
+    "testo": {
+     "it": "Rientro più tardi: **{rientri.0.nome}** alle **{rientri.0.ora}** il {rientri.0.giorno|data}.",
+     "en": "Latest homecoming: **{rientri.0.nome}** at **{rientri.0.ora}** on {rientri.0.giorno|data}."
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 1.6,
+    "testo": {
+     "it": "Contano solo le azioni fatte a mano dall'app o dalla dashboard.",
+     "en": "Only manual actions from the app or dashboard count."
+    }
+   }
+  ]
+ },
+ {
+  "id": "giorno_strano",
+  "ordine": 92,
+  "nome": {
+   "it": "Il giorno più strano",
+   "en": "The strangest day"
+  },
+  "palette": [
+   "#2b0a3d",
+   "#0a2a3d",
+   "#ff2fd1",
+   "#00e5ff",
+   "#ffe066"
+  ],
+  "icone": [
+   "star",
+   "glow"
+  ],
+  "richiede": [
+   "giorno"
+  ],
+  "dati": {
+   "giorno": {
+    "tipo": "giorno_strano"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Il giorno più strano",
+     "en": "The strangest day"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Il {giorno.giorno|data} la casa è impazzita",
+     "en": "On {giorno.giorno|data} your home went wild"
+    }
+   },
+   {
+    "tipo": "numero",
+    "valore": "giorno.volte",
+    "decimali": 1,
+    "unita": {
+     "it": "volte più movimentato del solito",
+     "en": "times busier than usual"
+    }
+   },
+   {
+    "tipo": "testo",
+    "testo": {
+     "it": "**{giorno.valore}** attivazioni contro una media di {giorno.media}. I colpevoli:",
+     "en": "**{giorno.valore}** activations against an average of {giorno.media}. The culprits:"
+    }
+   },
+   {
+    "tipo": "classifica",
+    "valore": "giorno.colpevoli",
+    "n": 3,
+    "ritardo": 1
+   }
+  ]
+ },
+ {
   "id": "media",
   "ordine": 95,
   "nome": {
@@ -1386,7 +2062,8 @@
     "fonte": {
      "dominio": "media_player"
     },
-    "stato": "playing"
+    "stato": "playing",
+    "confronto": true
    },
    "top": {
     "tipo": "classifica",
@@ -1414,6 +2091,10 @@
      "en": "hours of playback"
     },
     "decimali": 0
+   },
+   {
+    "tipo": "variazione",
+    "valore": "ore"
    },
    {
     "tipo": "testo",
@@ -1639,8 +2320,8 @@
    {
     "tipo": "etichetta",
     "testo": {
-     "it": "Il tuo {anno}",
-     "en": "Your {anno}"
+     "it": "Il tuo {periodo}",
+     "en": "Your {periodo}"
     }
    },
    {
@@ -1716,6 +2397,13 @@
       "testo": "{telecamere.persone}"
      }
     ]
+   },
+   {
+    "tipo": "condividi",
+    "testo": {
+     "it": "Condividi",
+     "en": "Share"
+    }
    },
    {
     "tipo": "riguarda",
