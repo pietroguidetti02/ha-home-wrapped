@@ -33,6 +33,11 @@
     "telefoni": {
       "tipo": "formula",
       "espressione": "totale * 1000 / 15"
+    },
+    "giorni": {
+      "tipo": "statistica",
+      "fonte": "energia:rete",
+      "calcolo": "giorni"
     }
   },
   "blocchi": [
@@ -53,11 +58,17 @@
       "decimali": 0
     },
     {
-      "tipo": "mesi",
-      "valore": "mesi"
+      "tipo": "andamento",
+      "valore": "giorni",
+      "unita": " kWh",
+      "etichetta_max": {
+        "it": "picco",
+        "en": "peak"
+      }
     },
     {
       "tipo": "testo",
+      "ritardo": 2.6,
       "testo": {
         "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
         "en": "Enough to charge **{telefoni|0}** phones."

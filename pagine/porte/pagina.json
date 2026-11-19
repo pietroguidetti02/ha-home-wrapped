@@ -53,6 +53,17 @@
           "opening"
         ]
       }
+    },
+    "mesi": {
+      "tipo": "mesi_conteggio",
+      "fonte": {
+        "dominio": "binary_sensor",
+        "device_class": [
+          "door",
+          "garage_door",
+          "opening"
+        ]
+      }
     }
   },
   "blocchi": [
@@ -64,19 +75,16 @@
       }
     },
     {
-      "tipo": "titolo",
-      "testo": {
-        "it": "Si sono aperte",
-        "en": "They opened"
-      }
-    },
-    {
       "tipo": "numero",
       "valore": "aperture",
       "unita": {
-        "it": "volte",
-        "en": "times"
+        "it": "aperture",
+        "en": "openings"
       }
+    },
+    {
+      "tipo": "mesi",
+      "valore": "mesi"
     },
     {
       "tipo": "testo",
@@ -88,7 +96,8 @@
     {
       "tipo": "classifica",
       "valore": "top",
-      "n": 3
+      "n": 3,
+      "mese": true
     }
   ]
 }

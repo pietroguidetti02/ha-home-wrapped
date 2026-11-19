@@ -1,0 +1,69 @@
+{
+  "id": "clima_anno",
+  "ordine": 42,
+  "durata": 9,
+  "nome": {
+    "it": "Il clima giorno per giorno",
+    "en": "Climate day by day"
+  },
+  "palette": [
+    "#3a0d1a",
+    "#0b2346",
+    "#ff6b35",
+    "#2ec4ff",
+    "#ffd166"
+  ],
+  "icone": [
+    "sun",
+    "snow",
+    "glow"
+  ],
+  "richiede": [
+    "andamento"
+  ],
+  "dati": {
+    "andamento": {
+      "tipo": "statistica",
+      "fonte": "auto:temp_esterna",
+      "calcolo": "fascia_giorni"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Temperatura esterna",
+        "en": "Outdoor temperature"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Come è cambiato il tuo anno",
+        "en": "How your year changed"
+      }
+    },
+    {
+      "tipo": "andamento",
+      "valore": "andamento",
+      "unita": "°",
+      "minimo": true,
+      "etichetta_max": {
+        "it": "max",
+        "en": "max"
+      },
+      "etichetta_min": {
+        "it": "min",
+        "en": "min"
+      }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 2.6,
+      "testo": {
+        "it": "La fascia chiara va dalla minima alla massima di ogni giorno.",
+        "en": "The light band goes from each day's low to its high."
+      }
+    }
+  ]
+}

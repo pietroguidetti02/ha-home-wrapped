@@ -1,0 +1,68 @@
+{
+  "id": "solare_anno",
+  "ordine": 52,
+  "durata": 9,
+  "nome": {
+    "it": "Il sole giorno per giorno",
+    "en": "Solar day by day"
+  },
+  "palette": [
+    "#4a3000",
+    "#0f3326",
+    "#ffd000",
+    "#ff8a00",
+    "#7dff9b"
+  ],
+  "icone": [
+    "sun",
+    "rise"
+  ],
+  "richiede": [
+    "giorni"
+  ],
+  "dati": {
+    "giorni": {
+      "tipo": "statistica",
+      "fonte": "energia:solare",
+      "calcolo": "giorni"
+    },
+    "migliore": {
+      "tipo": "statistica",
+      "fonte": "energia:solare",
+      "calcolo": "giorno_max"
+    }
+  },
+  "blocchi": [
+    {
+      "tipo": "etichetta",
+      "testo": {
+        "it": "Produzione solare",
+        "en": "Solar production"
+      }
+    },
+    {
+      "tipo": "titolo",
+      "testo": {
+        "it": "Il sole, giorno per giorno",
+        "en": "The sun, day by day"
+      }
+    },
+    {
+      "tipo": "andamento",
+      "valore": "giorni",
+      "unita": " kWh",
+      "etichetta_max": {
+        "it": "record",
+        "en": "record"
+      }
+    },
+    {
+      "tipo": "testo",
+      "ritardo": 2.6,
+      "testo": {
+        "it": "Il giorno migliore è stato il **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
+        "en": "Your best day was **{migliore.giorno|data}**: {migliore.valore|1} kWh."
+      }
+    }
+  ]
+}

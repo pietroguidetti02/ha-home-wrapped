@@ -67,11 +67,12 @@ Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code w
 
 | `tipo` | Result | Options |
 |---|---|---|
-| `statistica` | from long-term statistics (kept forever) | `calcolo`: `totale` (sum over the year, for meters), `mesi` (12 values), `max`, `min`, `media`, `giorno_max` / `giorno_min` (`{valore, giorno}`), `somma_max_giornalieri` (for counters that reset every day) |
+| `statistica` | from long-term statistics (kept forever) | `calcolo`: `totale` (sum over the year, for meters), `mesi` (12 values), `giorni` (one value per day, for charts), `fascia_giorni` (`{min, media, max}` per day, for temperatures), `max`, `min`, `media`, `giorno_max` / `giorno_min` (`{valore, giorno}`), `somma_max_giornalieri` (for counters that reset every day) |
 | `conteggio` | how many times the entities **entered** a state | `stato` (default `on`, wildcards allowed: `armed*`) |
 | `ore` | hours spent in a state | `stato` |
 | `giorno_record` | `{giorno, valore}`: the day with most activations | |
-| `classifica` | top list `[{nome, valore, area}]` | `misura`: `conteggio` or `ore`; `stato`; `n` |
+| `classifica` | top list `[{nome, valore, area, mese}]` (`mese` = month with most activations, 0 = January) | `misura`: `conteggio` or `ore`; `stato`; `n` |
+| `mesi_conteggio` | 12 values: activations per month | `fonte` |
 | `automazioni` | `{totale, quante, notte_pct, top: [{nome, valore, descrizione}]}` | `n`, `notte` (`[23, 5]`) |
 | `eventi` | `{totale, giorno, giorno_valore, top_<field>}` for an event type | `evento` (e.g. `flightradar24_entry`), `top`: event fields to find the most frequent value of |
 | `persone` | `[{nome, pct_casa, ore_fuori}]` | `fonte` (default: all `person`) |
@@ -97,9 +98,10 @@ In texts use `{name}`, with optional filters: `{x|data}` (day like "14 June"), `
 | `testo` | paragraph: `testo`, `ritardo` (seconds) |
 | `numero` | big counting number: `valore`, `unita`, `decimali`, `moltiplica` |
 | `tiles` | grid of small boxes: `voci: [{valore, etichetta, decimali, prefisso, suffisso} or {testo, etichetta}]` |
-| `classifica` | ranked list: `valore` (list), `unita`, `n`, `campo` (default `valore`) |
+| `classifica` | ranked list: `valore` (list), `unita`, `n`, `campo` (default `valore`), `mese: true` (shows "mostly in July") |
 | `automazioni` | cards with name, description and count: `valore`, `n` |
 | `mesi` | bar chart of 12 months: `valore` |
+| `andamento` | line chart of the year that draws itself: `valore` (daily list or `{min, media, max}` band), `unita`, `media_mobile` (days, default 7), `minimo` (also mark the lowest day), `etichetta_max`, `etichetta_min`, `decimali` |
 | `anello` | animated ring 0-100: `valore`, `etichetta` |
 | `barra` | horizontal bar: `valore`, `massimo` |
 | `aereo` | a plane flying along a dotted path |

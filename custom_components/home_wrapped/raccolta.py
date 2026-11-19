@@ -2,7 +2,9 @@
 
 Tipi di dato (documentati anche in docs/PAGINE.md, che e' quello da dare a un'AI per creare pagine nuove):
   statistica     statistiche a lungo termine del recorder (restano per sempre): totale, mesi, max, min, media,
-                 giorno_max, giorno_min, somma_max_giornalieri
+                 giorno_max, giorno_min, somma_max_giornalieri, giorni (serie giornaliera per i grafici),
+                 fascia_giorni (min/media/max di ogni giorno, per le temperature)
+  mesi_conteggio quante attivazioni per mese (12 valori), dai contatori
   conteggio      quante volte le entita' sono entrate in uno stato (contatori di Home Wrapped)
   ore            quante ore sono rimaste in uno stato
   giorno_record  il giorno con piu' ingressi in uno stato attivo
@@ -151,6 +153,8 @@ class Raccolta:
         righe = [(r["start"], r) for sid in ids for r in giorni.get(sid, [])]
         if not righe:
             return None
+        if calcolo in ("giorni", "fascia_giorni"):
+            return self._serie(righe, somma, calcolo == "fascia_giorni", len(ids))
         if calcolo == "somma_max_giornalieri":
             return round(sum(r.get("max") or 0 for _, r in righe))
         if calcolo == "media":
@@ -166,6 +170,34 @@ class Raccolta:
         giorno = dt_util.as_local(dt_util.utc_from_timestamp(scelta[0]))
         return {"valore": round(scelta[1], 1), "giorno": f"{giorno.month:02d}{giorno.day:02d}"}
 
+    @staticmethod
+    def _serie(righe, somma: bool, fascia: bool, quanti: int):
+        """Un valore per giorno dell'anno (indice 0 = 1 gennaio), None dove manca il dato.
+        Contatori (energia): somma dei 'change' di tutte le fonti. Misure (temperature): media, o min/media/max."""
+        n = 366
+        tot, minimi, massimi, conta = [None] * n, [None] * n, [None] * n, [0] * n
+        for t, r in righe:
+            g = dt_util.as_local(dt_util.utc_from_timestamp(t)).timetuple().tm_yday - 1
+            v = r.get("change") if somma else r.get("mean")
+            if v is None:
+                continue
+            tot[g] = (tot[g] or 0) + v
+            conta[g] += 1
+            if fascia:
+                lo, hi = r.get("min", v), r.get("max", v)
+                minimi[g] = lo if minimi[g] is None else min(minimi[g], lo)
+                massimi[g] = hi if massimi[g] is None else max(massimi[g], hi)
+        if not somma:
+            tot = [None if v is None else v / conta[i] for i, v in enumerate(tot)]
+        arrotonda = lambda lista: [None if v is None else round(v, 1) for v in lista]  # noqa: E731
+        while tot and tot[-1] is None:  # niente coda vuota dopo oggi
+            tot.pop()
+        if not any(v is not None for v in tot):
+            return None
+        if fascia:
+            return {"media": arrotonda(tot), "min": arrotonda(minimi[:len(tot)]), "max": arrotonda(massimi[:len(tot)])}
+        return arrotonda(tot)
+
     # ---------- contatori ----------
     def _conta(self, c: dict, eid: str, stato: str, misura: str) -> float:
         e = c.get("e", {}).get(eid)
@@ -180,6 +212,15 @@ class Raccolta:
         if st is not None and fnmatch(st.state, stato) and c is self.contatori.dati:
             tot += self.contatori.secondi_in_corso(eid, st.state)
         return tot / 3600
+
+    @staticmethod
+    def _per_mese(c: dict, ids: list[str]) -> list[int]:
+        """Attivazioni (ingressi in uno stato attivo: on, open, home...) per mese, dai contatori giornalieri."""
+        mesi = [0] * 12
+        for e in ids:
+            for g, n in c.get("e", {}).get(e, {}).get("g", {}).items():
+                mesi[int(g[:2]) - 1] += n
+        return mesi
 
     def _nome(self, eid: str) -> str:
         st = self.hass.states.get(eid)
@@ -296,9 +337,16 @@ class Raccolta:
             for e, val in righe:
                 area = self._area(er.async_get(self.hass).async_get(e))
                 voce_area = areg.async_get_area(area) if area else None
-                out.append({"nome": self._nome(e), "valore": round(val, 1) if misura == "ore" else int(val),
-                            "area": voce_area.name if voce_area else None})
+                riga = {"nome": self._nome(e), "valore": round(val, 1) if misura == "ore" else int(val),
+                        "area": voce_area.name if voce_area else None}
+                per_mese = self._per_mese(c, [e])
+                if any(per_mese):
+                    riga["mese"] = per_mese.index(max(per_mese))  # 0 = gennaio
+                out.append(riga)
             return out or None
+        if tipo == "mesi_conteggio":
+            per_mese = self._per_mese(c, ids)
+            return per_mese if any(per_mese) else None
         if tipo == "automazioni":
             return self._automazioni(c, int(d.get("n", 5)), d.get("notte", [23, 5]))
         if tipo == "eventi":

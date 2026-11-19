@@ -123,7 +123,8 @@
     classifica: (b, ctx) => {
       const v = cerca(ctx, b.valore); if (!Array.isArray(v) || !v.length) return "";
       const u = esc(b.unita || "");
-      return `<ol class="rank">${v.slice(0, b.n || 5).map((r, i) => `<li class="in" ${ritardo(i, b.ritardo ?? 0.5)}><span class="n">${i + 1}</span><span class="name">${esc(r.nome)}</span><span class="v">${esc(fmt(r[b.campo || "valore"], ctx.lang))}${u ? " " + u : ""}</span></li>`).join("")}</ol>`;
+      const mese = (m) => (b.mese && Number.isInteger(m) ? `<small>${esc((ctx.lang === "it" ? "soprattutto a " : "mostly in ") + new Date(2001, m, 1).toLocaleDateString(ctx.lang, { month: "long" }))}</small>` : "");
+      return `<ol class="rank">${v.slice(0, b.n || 5).map((r, i) => `<li class="in" ${ritardo(i, b.ritardo ?? 0.5)}><span class="n">${i + 1}</span><span class="name">${esc(r.nome)}${mese(r.mese)}</span><span class="v">${esc(fmt(r[b.campo || "valore"], ctx.lang))}${u ? " " + u : ""}</span></li>`).join("")}</ol>`;
     },
     automazioni: (b, ctx) => {
       const v = cerca(ctx, b.valore); if (!Array.isArray(v) || !v.length) return "";
@@ -135,6 +136,47 @@
       const mx = Math.max(...v.map(Number)) || 1, picco = v.indexOf(Math.max(...v));
       const lett = Array.from({ length: 12 }, (_, i) => new Date(2001, i, 1).toLocaleDateString(ctx.lang, { month: "narrow" }));
       return `<div class="months">${v.map((m, i) => `<div class="${i === picco ? "hi" : ""}" style="height:${Math.max(2, (m / mx) * 100)}%;animation-delay:${(0.3 + i * 0.05).toFixed(2)}s"></div>`).join("")}</div><div class="mlab">${lett.map((m) => `<span>${esc(m)}</span>`).join("")}</div>`;
+    },
+    // grafico a linea dell'anno: valore = lista giornaliera (indice 0 = 1 gennaio) oppure {min, media, max} (temperature)
+    andamento: (b, ctx) => {
+      const v = cerca(ctx, b.valore);
+      const fascia = v && !Array.isArray(v) && Array.isArray(v.media);
+      const serie = fascia ? v.media : v;
+      if (!Array.isArray(serie) || serie.filter((x) => x != null).length < 7) return "";
+      const liscia = (a, k) => a.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i - k + 1); j <= i; j++) if (a[j] != null) { s += a[j]; n++; } return a[i] == null ? null : s / n; });
+      const k = b.media_mobile ?? 7, med = liscia(serie, k), lo = fascia ? liscia(v.min, k) : null, hi = fascia ? liscia(v.max, k) : null;
+      const tutti = [...med, ...(lo || []), ...(hi || [])].filter((x) => x != null);
+      let mn = Math.min(...tutti), mx = Math.max(...tutti);
+      if (!fascia && mn > 0) mn = 0;
+      const pad = (mx - mn) * 0.08 || 1; mn -= fascia ? pad : 0; mx += pad;
+      const W = 300, H = 120, X = (i) => (i / 365) * W, Y = (y) => H - ((y - mn) / (mx - mn)) * H;
+      const linea = (a) => a.map((y, i) => (y == null ? "" : `${a[i - 1] == null ? "M" : "L"}${X(i).toFixed(1)},${Y(y).toFixed(1)}`)).join("");
+      const ultimo = med.reduce((u, y, i) => (y != null ? i : u), 0);
+      const area = `${linea(med)}L${X(ultimo).toFixed(1)},${H}L${X(med.findIndex((y) => y != null)).toFixed(1)},${H}Z`;
+      let banda = "";
+      if (fascia) {
+        const idx = hi.map((y, i) => (y != null && lo[i] != null ? i : -1)).filter((i) => i >= 0);
+        banda = `<path class="banda" d="M${idx.map((i) => `${X(i).toFixed(1)},${Y(hi[i]).toFixed(1)}`).join("L")}L${idx.reverse().map((i) => `${X(i).toFixed(1)},${Y(lo[i]).toFixed(1)}`).join("L")}Z"/>`;
+      }
+      // punti notevoli sui dati originali (non lisciati): massimo e, se chiesto, minimo
+      const orig = fascia ? { max: v.max, min: v.min } : { max: serie, min: serie };
+      const estremo = (a, f) => a.reduce((m, y, i) => (y != null && (m < 0 || f(y, a[m])) ? i : m), -1);
+      const segna = (i, a, cls, et) => {
+        if (i < 0) return "";
+        const y = a[i], d = new Date(2001, 0, 1 + i), quando = d.toLocaleDateString(ctx.lang === "it" ? "it-IT" : ctx.lang, { day: "numeric", month: "short" });
+        const sul = cls === "min" && lo ? lo : cls === "max" && hi ? hi : med;  // il pallino sta sulla linea disegnata
+        const sx = (X(i) / W) * 100, sy = (Y(sul[i] ?? a[i]) / H) * 100;
+        return `<i class="dot ${cls}" style="left:${sx}%;top:${sy}%"></i><span class="lab ${cls}" style="left:${Math.min(80, Math.max(2, sx - 10))}%;top:${cls === "min" ? `calc(${sy}% + 12px)` : `calc(${sy}% - 30px)`}">${esc(et ? T(et, ctx.lang) + " " : "")}${esc(fmt(y, ctx.lang, b.decimali ?? 1))}${esc(b.unita || "")} · ${esc(quando)}</span>`;
+      };
+      const iMax = estremo(orig.max, (a, c) => a > c), iMin = b.minimo ? estremo(orig.min, (a, c) => a < c) : -1;
+      const mesi = Array.from({ length: 12 }, (_, i) => new Date(2001, i, 1).toLocaleDateString(ctx.lang, { month: "narrow" }));
+      return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs><linearGradient id="g${b.valore.replace(/\W/g, "")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+        ${[0.25, 0.5, 0.75].map((f) => `<line class="griglia" x1="0" x2="${W}" y1="${H * f}" y2="${H * f}"/>`).join("")}
+        <g class="rivela">${banda}${fascia ? "" : `<path class="area" d="${area}" fill="url(#g${b.valore.replace(/\W/g, "")})"/>`}
+        <path class="linea" d="${linea(med)}"/></g></svg>
+        ${segna(iMax, orig.max, "max", b.etichetta_max)}${segna(iMin, orig.min, "min", b.etichetta_min)}</div>
+        <div class="mlab">${mesi.map((m) => `<span>${esc(m)}</span>`).join("")}</div>`;
     },
     anello: (b, ctx) => {
       let v = cerca(ctx, b.valore); if (typeof v !== "number") return "";
@@ -165,7 +207,7 @@
   };
 
   // in orizzontale (TV, PC) questi blocchi vanno nella colonna di destra, il testo a sinistra
-  const DESTRA = new Set(["tiles", "classifica", "automazioni", "mesi", "anello", "aereo", "pianta", "riepilogo"]);
+  const DESTRA = new Set(["andamento", "tiles", "classifica", "automazioni", "mesi", "anello", "aereo", "pianta", "riepilogo"]);
 
   // ---------- stile ----------
   const CSS = `
@@ -210,6 +252,17 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
 .rank li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--chip)}
 .rank .n{font-family:var(--display);font-weight:900;font-size:17px}.rank .v{font-variant-numeric:tabular-nums;font-weight:800}
 .rank .name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li:first-child{background:#fff;color:#111}
+.rank small{display:block;font-size:11px;font-weight:600;opacity:.7;margin-top:1px}
+.chart{position:relative;height:130px;margin:34px 0 24px}.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart .griglia{stroke:rgba(255,255,255,.12);stroke-width:1;vector-effect:non-scaling-stroke}
+.chart .linea{fill:none;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chart .banda{fill:rgba(255,255,255,.22)}
+.chart .rivela{clip-path:inset(0 100% 0 0)}.show .chart .rivela{animation:rivela 2.2s .3s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes rivela{to{clip-path:inset(0 0 0 0)}}
+.chart .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25);opacity:0}
+.chart .lab{position:absolute;white-space:nowrap;font-size:11px;font-weight:800;background:#fff;color:#111;border-radius:99px;padding:3px 8px;opacity:0}
+.chart .min.dot{background:var(--c3)}
+.show .chart .dot,.show .chart .lab{animation:pop .6s 2.4s cubic-bezier(.2,1.4,.4,1) forwards}
 .autos{display:flex;flex-direction:column;gap:7px}
 .auto{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--chip)}
 .auto .ic{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center}
@@ -256,12 +309,12 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
  p{font-size:clamp(15px,1.7cqw,28px);max-width:40ch}.eyebrow{font-size:clamp(12px,1.1cqw,18px)}
  .tile .t{font-size:clamp(22px,2.6cqw,44px)}.tile .l{font-size:clamp(11px,.9cqw,15px)}
  .rank li{padding:1.3cqh 1.2cqw;font-size:clamp(14px,1.3cqw,22px)}.auto .nm{font-size:clamp(14px,1.2cqw,20px)}.auto .ds{font-size:clamp(12px,1cqw,17px)}
- .months{height:40cqh}.plan{max-height:70cqh;height:70cqh}.sky{height:30cqh}.ring svg{width:22cqh;height:22cqh}
+ .months{height:40cqh}.chart{height:38cqh}.chart .lab{font-size:clamp(11px,1cqw,16px)}.rank small{font-size:clamp(11px,.9cqw,15px)}.plan{max-height:70cqh;height:70cqh}.sky{height:30cqh}.ring svg{width:22cqh;height:22cqh}
  .summary{gap:2.4cqh 2cqw;padding:3cqh 2cqw}.summary .val{font-size:clamp(15px,1.6cqw,26px)}
  .top{padding:2cqh 3cqw 0}.zone{top:12cqh}
 }
 @media (prefers-reduced-motion:reduce){.blob,.persona,.icons svg,.sky .plane{animation:none!important}
- .w,.pop,.in,.hbar,.months div,.ring .fg{animation-duration:.01s!important;animation-delay:0s!important}}`;
+ .w,.pop,.in,.hbar,.months div,.ring .fg,.chart *,.chart .rivela{animation-duration:.01s!important;animation-delay:0s!important}}`;
 
   const FONT = "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;800&display=swap";
   function caricaFont() {

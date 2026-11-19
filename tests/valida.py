@@ -12,8 +12,8 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
 TIPI_DATO = {"statistica", "conteggio", "ore", "giorno_record", "classifica", "automazioni", "eventi", "persone",
-             "pianta", "stato", "formula", "personalita"}
-CALCOLI = {"totale", "mesi", "max", "min", "media", "giorno_max", "giorno_min", "somma_max_giornalieri"}
+             "pianta", "stato", "formula", "personalita", "mesi_conteggio"}
+CALCOLI = {"totale", "mesi", "max", "min", "media", "giorno_max", "giorno_min", "somma_max_giornalieri", "giorni", "fascia_giorni"}
 MOVIMENTI = {"rise", "fall", "glow"}
 COLORE = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 

@@ -41,12 +41,12 @@ Each story appears only if your home has the data for it:
 | Automations: total runs, % at night, top 5 **with their description** | automations |
 | Lights: hours on, times switched, top rooms | `light` entities |
 | Neon house: a rotating 3D model glowing where the lights were on most | [NeonPlan 3D](https://github.com/mastershort/neonplan3d) floor plan if installed, otherwise your Areas |
-| Climate: hottest and coldest day, heating and A/C hours | outdoor temperature sensor, `climate` |
-| Solar: production, self-consumption ring, money and CO₂ saved, best day | Energy dashboard |
-| Consumption: kWh from the grid, month by month | Energy dashboard |
+| Climate: hottest and coldest day, heating and A/C hours, a chart of the whole year with daily low–high band | outdoor temperature sensor, `climate` |
+| Solar: production, self-consumption ring, money and CO₂ saved, day-by-day chart with the record day | Energy dashboard |
+| Consumption: kWh from the grid, day-by-day chart with the peak | Energy dashboard |
 | Weather: rain, wettest day, strongest gust | precipitation / wind sensors |
 | Planes over your home, record day, most seen airline | Flightradar24 integration |
-| Doors and windows, busiest day | door / window sensors |
+| Doors and windows: openings per month, busiest day, most used doors and their busiest month | door / window sensors |
 | Security: hours armed, triggers, busiest motion sensors | alarm panel, motion sensors |
 | Cameras: people, cars, animals | Frigate |
 | Internet: ads blocked, average speed | Pi-hole, Speedtest |

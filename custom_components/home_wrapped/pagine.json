@@ -390,6 +390,75 @@
   ]
  },
  {
+  "id": "clima_anno",
+  "ordine": 42,
+  "durata": 9,
+  "nome": {
+   "it": "Il clima giorno per giorno",
+   "en": "Climate day by day"
+  },
+  "palette": [
+   "#3a0d1a",
+   "#0b2346",
+   "#ff6b35",
+   "#2ec4ff",
+   "#ffd166"
+  ],
+  "icone": [
+   "sun",
+   "snow",
+   "glow"
+  ],
+  "richiede": [
+   "andamento"
+  ],
+  "dati": {
+   "andamento": {
+    "tipo": "statistica",
+    "fonte": "auto:temp_esterna",
+    "calcolo": "fascia_giorni"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Temperatura esterna",
+     "en": "Outdoor temperature"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Come è cambiato il tuo anno",
+     "en": "How your year changed"
+    }
+   },
+   {
+    "tipo": "andamento",
+    "valore": "andamento",
+    "unita": "°",
+    "minimo": true,
+    "etichetta_max": {
+     "it": "max",
+     "en": "max"
+    },
+    "etichetta_min": {
+     "it": "min",
+     "en": "min"
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 2.6,
+    "testo": {
+     "it": "La fascia chiara va dalla minima alla massima di ogni giorno.",
+     "en": "The light band goes from each day's low to its high."
+    }
+   }
+  ]
+ },
+ {
   "id": "solare",
   "ordine": 50,
   "nome": {
@@ -496,6 +565,74 @@
   ]
  },
  {
+  "id": "solare_anno",
+  "ordine": 52,
+  "durata": 9,
+  "nome": {
+   "it": "Il sole giorno per giorno",
+   "en": "Solar day by day"
+  },
+  "palette": [
+   "#4a3000",
+   "#0f3326",
+   "#ffd000",
+   "#ff8a00",
+   "#7dff9b"
+  ],
+  "icone": [
+   "sun",
+   "rise"
+  ],
+  "richiede": [
+   "giorni"
+  ],
+  "dati": {
+   "giorni": {
+    "tipo": "statistica",
+    "fonte": "energia:solare",
+    "calcolo": "giorni"
+   },
+   "migliore": {
+    "tipo": "statistica",
+    "fonte": "energia:solare",
+    "calcolo": "giorno_max"
+   }
+  },
+  "blocchi": [
+   {
+    "tipo": "etichetta",
+    "testo": {
+     "it": "Produzione solare",
+     "en": "Solar production"
+    }
+   },
+   {
+    "tipo": "titolo",
+    "testo": {
+     "it": "Il sole, giorno per giorno",
+     "en": "The sun, day by day"
+    }
+   },
+   {
+    "tipo": "andamento",
+    "valore": "giorni",
+    "unita": " kWh",
+    "etichetta_max": {
+     "it": "record",
+     "en": "record"
+    }
+   },
+   {
+    "tipo": "testo",
+    "ritardo": 2.6,
+    "testo": {
+     "it": "Il giorno migliore è stato il **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
+     "en": "Your best day was **{migliore.giorno|data}**: {migliore.valore|1} kWh."
+    }
+   }
+  ]
+ },
+ {
   "id": "consumi",
   "ordine": 55,
   "nome": {
@@ -530,6 +667,11 @@
    "telefoni": {
     "tipo": "formula",
     "espressione": "totale * 1000 / 15"
+   },
+   "giorni": {
+    "tipo": "statistica",
+    "fonte": "energia:rete",
+    "calcolo": "giorni"
    }
   },
   "blocchi": [
@@ -550,11 +692,17 @@
     "decimali": 0
    },
    {
-    "tipo": "mesi",
-    "valore": "mesi"
+    "tipo": "andamento",
+    "valore": "giorni",
+    "unita": " kWh",
+    "etichetta_max": {
+     "it": "picco",
+     "en": "peak"
+    }
    },
    {
     "tipo": "testo",
+    "ritardo": 2.6,
     "testo": {
      "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
      "en": "Enough to charge **{telefoni|0}** phones."
@@ -769,6 +917,17 @@
       "opening"
      ]
     }
+   },
+   "mesi": {
+    "tipo": "mesi_conteggio",
+    "fonte": {
+     "dominio": "binary_sensor",
+     "device_class": [
+      "door",
+      "garage_door",
+      "opening"
+     ]
+    }
    }
   },
   "blocchi": [
@@ -780,19 +939,16 @@
     }
    },
    {
-    "tipo": "titolo",
-    "testo": {
-     "it": "Si sono aperte",
-     "en": "They opened"
-    }
-   },
-   {
     "tipo": "numero",
     "valore": "aperture",
     "unita": {
-     "it": "volte",
-     "en": "times"
+     "it": "aperture",
+     "en": "openings"
     }
+   },
+   {
+    "tipo": "mesi",
+    "valore": "mesi"
    },
    {
     "tipo": "testo",
@@ -804,7 +960,8 @@
    {
     "tipo": "classifica",
     "valore": "top",
-    "n": 3
+    "n": 3,
+    "mese": true
    }
   ]
  },
