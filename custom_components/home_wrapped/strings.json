@@ -74,14 +74,6 @@
         "title": "What I found",
         "description": "{elenco}"
       }
-    },
-    "selector": {
-      "musica": {
-        "options": {
-          "sintetizzata": "Synthesized (no files)",
-          "nessuna": "None"
-        }
-      }
     }
   },
   "services": {
@@ -92,6 +84,14 @@
     "invia_notifica": {
       "name": "Send notification now",
       "description": "Sends the notification now to all chosen services (test)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Synthesized (no files)",
+        "nessuna": "None"
+      }
     }
   }
 }

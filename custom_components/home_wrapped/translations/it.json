@@ -74,14 +74,6 @@
         "title": "Cosa ho trovato",
         "description": "{elenco}"
       }
-    },
-    "selector": {
-      "musica": {
-        "options": {
-          "sintetizzata": "Sintetizzata (nessun file)",
-          "nessuna": "Nessuna"
-        }
-      }
     }
   },
   "services": {
@@ -92,6 +84,14 @@
     "invia_notifica": {
       "name": "Invia notifica ora",
       "description": "Manda subito la notifica a tutti i servizi scelti (prova)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Sintetizzata (nessun file)",
+        "nessuna": "Nessuna"
+      }
     }
   }
 }
