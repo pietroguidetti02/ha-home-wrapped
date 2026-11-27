@@ -116,3 +116,14 @@ pagine: []            # optional extra stories, see docs/PAGINE.md
 `src/core.js` (engine, card and panel) and `pagine/*/pagina.json` are the sources;
 `python build.py` generates `custom_components/home_wrapped/www/home-wrapped.js`, `pagine.json` and `anteprima.html`.
 `python tests/valida.py` checks the pages. CI runs HACS validation, hassfest and the page checks.
+
+## Support
+
+If this project is useful to you, you can buy me a **tea** 🍵 (I don't drink coffee!):
+**[paypal.me/PeteGuidetti](https://www.paypal.me/PeteGuidetti)**
+
+<details>
+<summary>📱 PayPal QR code</summary>
+<br>
+<img src="docs/media/paypal-qr.jpg" width="160" alt="PayPal QR code for paypal.me/PeteGuidetti">
+</details>
