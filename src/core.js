@@ -341,10 +341,17 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
 @media (prefers-reduced-motion:reduce){.blob,.persona,.icons svg,.sky .plane{animation:none!important}
  .w,.pop,.in,.hbar,.months div,.ring .fg,.chart *,.chart .rivela,.var{animation-duration:.01s!important;animation-delay:0s!important}}`;
 
-  const FONT = "https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;800&display=swap";
+  // font inclusi nell'integrazione (OFL), serviti da Home Assistant: nessuna richiesta a servizi esterni
+  const LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
+  const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
   function caricaFont() {
-    if (document.querySelector(`link[href="${FONT}"]`)) return;
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = FONT; document.head.appendChild(l);
+    if (document.getElementById("home-wrapped-font")) return;
+    const base = window.HOME_WRAPPED_FONTS || "/home_wrapped/fonts/";
+    const ff = (nome, file, peso) => ["latin-ext", "latin"].map((s) =>
+      `@font-face{font-family:"${nome}";font-style:normal;font-display:swap;font-weight:${peso};src:url("${base}${file}-${s}.woff2") format("woff2");unicode-range:${s === "latin" ? LATIN : LATIN_EXT}}`).join("");
+    const st = document.createElement("style"); st.id = "home-wrapped-font";
+    st.textContent = ff("Inter", "inter", "100 900") + ff("Unbounded", "unbounded", "200 900");
+    document.head.appendChild(st);
   }
 
   // ---------- il lettore delle storie ----------
@@ -577,17 +584,18 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       }
     }
 
-    // casa al neon: stanze di NeonPlan 3D se ci sono, altrimenti una "citta'" di blocchi, uno per area
+    // casa al neon: un blocco per area, impilati per piano (livello del piano in HA)
     _pianta(cv, dati) {
       if (!cv) return;
       const ore = Object.fromEntries(dati.aree.map((a) => [a.id, a.ore]));
       const nomi = Object.fromEntries(dati.aree.map((a) => [a.id, a.nome]));
-      let stanze = (dati.stanze || []).map((s) => ({ ...s, z: s.z * 1.4 }));
-      if (!stanze.length) {
-        const aree = dati.aree.filter((a) => a.ore > 0).sort((a, b) => b.ore - a.ore).slice(0, 25);
-        const lato = Math.ceil(Math.sqrt(aree.length));
-        stanze = aree.map((a, i) => { const x = (i % lato) * 4.4, y = Math.floor(i / lato) * 4.4; return { area: a.id, z: 0, punti: [[x, y], [x + 3.6, y], [x + 3.6, y + 3.6], [x, y + 3.6]] }; });
-      }
+      const aree = dati.aree.filter((a) => a.ore > 0).sort((a, b) => b.ore - a.ore).slice(0, 25);
+      const piani = [...new Set(aree.map((a) => a.piano ?? 0))].sort((a, b) => a - b);
+      const lato = Math.ceil(Math.sqrt(Math.max(...piani.map((p) => aree.filter((a) => (a.piano ?? 0) === p).length), 1)));
+      const stanze = piani.flatMap((p, k) => aree.filter((a) => (a.piano ?? 0) === p).map((a, i) => {
+        const x = (i % lato) * 4.4, y = Math.floor(i / lato) * 4.4;
+        return { area: a.id, z: k * 4.2, punti: [[x, y], [x + 3.6, y], [x + 3.6, y + 3.6], [x, y + 3.6]] };
+      }));
       if (!stanze.length) return;
       const max = Math.max(1, ...Object.values(ore));
       const top = [...dati.aree].sort((a, b) => b.ore - a.ore).slice(0, 3).map((a) => a.id);

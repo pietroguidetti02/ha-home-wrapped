@@ -65,6 +65,7 @@
         "data": {
           "barra_laterale": "Show in the sidebar",
           "classifiche_persone": "Per-person stories (who switches most lights, latest homecoming)",
+          "descrizioni_per_tutti": "Show automation descriptions to non-admin users too",
           "musica": "Background music (starts only when tapping ♪)",
           "ai_attiva": "Captions written by AI",
           "ai_entita": "AI agent to use (empty = default)"

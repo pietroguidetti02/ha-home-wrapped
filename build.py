@@ -47,6 +47,7 @@ def main() -> None:
 <title>Home Wrapped – anteprima</title><style>html,body{{margin:0;height:100%;background:#05060a}}</style></head>
 <body>
 <!-- GENERATO da build.py. Parametri: ?lang=en  ?p=5 (parte dalla pagina 5)  ?ciclo=1  ?mese=10  ?condividi=1 (prova immagine) -->
+<script>window.HOME_WRAPPED_FONTS = "custom_components/home_wrapped/www/fonts/";</script>
 <script>{js}</script>
 <script>
 const D = {dati};

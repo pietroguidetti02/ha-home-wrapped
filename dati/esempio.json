@@ -69,247 +69,56 @@
      {
       "id": "kitchen",
       "nome": "Kitchen",
-      "ore": 812
+      "ore": 812,
+      "piano": 0
      },
      {
       "id": "living",
       "nome": "Living room",
-      "ore": 640
+      "ore": 640,
+      "piano": 0
      },
      {
       "id": "hall",
       "nome": "Hallway",
-      "ore": 498
+      "ore": 498,
+      "piano": 0
      },
      {
       "id": "attic",
       "nome": "Attic",
-      "ore": 377
+      "ore": 377,
+      "piano": 2
      },
      {
       "id": "bath",
       "nome": "Bathroom",
-      "ore": 140
+      "ore": 140,
+      "piano": 1
      },
      {
       "id": "bed",
       "nome": "Bedroom",
-      "ore": 180
+      "ore": 180,
+      "piano": 1
      },
      {
       "id": "kids",
       "nome": "Kids room",
-      "ore": 110
+      "ore": 110,
+      "piano": 1
      },
      {
       "id": "study",
       "nome": "Study",
-      "ore": 160
+      "ore": 160,
+      "piano": 0
      },
      {
       "id": "garage",
       "nome": "Garage",
-      "ore": 40
-     }
-    ],
-    "stanze": [
-     {
-      "area": "garage",
-      "z": 0,
-      "punti": [
-       [
-        0,
-        0
-       ],
-       [
-        5,
-        0
-       ],
-       [
-        5,
-        6
-       ],
-       [
-        0,
-        6
-       ]
-      ]
-     },
-     {
-      "area": "kitchen",
-      "z": 0,
-      "punti": [
-       [
-        5,
-        0
-       ],
-       [
-        9,
-        0
-       ],
-       [
-        9,
-        5
-       ],
-       [
-        5,
-        5
-       ]
-      ]
-     },
-     {
-      "area": "living",
-      "z": 0,
-      "punti": [
-       [
-        9,
-        0
-       ],
-       [
-        16,
-        0
-       ],
-       [
-        16,
-        7
-       ],
-       [
-        9,
-        7
-       ]
-      ]
-     },
-     {
-      "area": "hall",
-      "z": 0,
-      "punti": [
-       [
-        5,
-        5
-       ],
-       [
-        9,
-        5
-       ],
-       [
-        9,
-        7
-       ],
-       [
-        5,
-        7
-       ]
-      ]
-     },
-     {
-      "area": "study",
-      "z": 0,
-      "punti": [
-       [
-        5,
-        7
-       ],
-       [
-        9,
-        7
-       ],
-       [
-        9,
-        10
-       ],
-       [
-        5,
-        10
-       ]
-      ]
-     },
-     {
-      "area": "bed",
-      "z": 3,
-      "punti": [
-       [
-        5,
-        0
-       ],
-       [
-        10,
-        0
-       ],
-       [
-        10,
-        5
-       ],
-       [
-        5,
-        5
-       ]
-      ]
-     },
-     {
-      "area": "kids",
-      "z": 3,
-      "punti": [
-       [
-        10,
-        0
-       ],
-       [
-        16,
-        0
-       ],
-       [
-        16,
-        5
-       ],
-       [
-        10,
-        5
-       ]
-      ]
-     },
-     {
-      "area": "bath",
-      "z": 3,
-      "punti": [
-       [
-        5,
-        5
-       ],
-       [
-        9,
-        5
-       ],
-       [
-        9,
-        9
-       ],
-       [
-        5,
-        9
-       ]
-      ]
-     },
-     {
-      "area": "attic",
-      "z": 6,
-      "punti": [
-       [
-        5,
-        0
-       ],
-       [
-        16,
-        0
-       ],
-       [
-        16,
-        6
-       ],
-       [
-        5,
-        6
-       ]
-      ]
+      "ore": 40,
+      "piano": 0
      }
     ]
    }

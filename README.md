@@ -60,7 +60,7 @@ Each story appears only if your home has the data for it:
 |---|---|
 | Automations: total runs, % at night, top 5 **with their description** | automations |
 | Lights: hours on, times switched, top rooms | `light` entities |
-| Neon house: a rotating 3D model glowing where the lights were on most | [NeonPlan 3D](https://github.com/mastershort/neonplan3d) floor plan if installed, otherwise your Areas |
+| Neon house: a rotating 3D model glowing where the lights were on most | your Areas, stacked by Floor |
 | Climate: hottest and coldest day, heating and A/C hours, a chart of the whole year with daily low–high band | outdoor temperature sensor, `climate` |
 | Solar: production, self-consumption ring, money and CO₂ saved, day-by-day chart with the record day | Energy dashboard |
 | Consumption: kWh from the grid, day-by-day chart with the peak | Energy dashboard |

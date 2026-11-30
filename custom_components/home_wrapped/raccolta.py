@@ -12,7 +12,7 @@ Tipi di dato (documentati anche in docs/PAGINE.md, che e' quello da dare a un'AI
   automazioni    esecuzioni totali, percentuale notturna, top N con descrizione
   eventi         quante volte e' arrivato un evento (es. flightradar24_entry), giorno record, valore piu' frequente
   persone        percentuale di tempo a casa per persona
-  pianta         stanze (da NeonPlan 3D se c'e', altrimenti le Aree) con le ore di luce accesa
+  pianta         Aree impilate per piano con le ore di luce accesa
   stato          stato attuale o attributo di un'entita'
   giorno_strano  il giorno piu' "fuori dal normale" (attivita' totale rispetto alla media) e chi l'ha causato
   azioni_persone chi ha fatto piu' azioni A MANO (luci, tapparelle...) dall'app o dalla dashboard
@@ -40,7 +40,7 @@ from typing import Any
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import get_metadata, statistics_during_period
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, floor_registry as fr
 from homeassistant.util import dt as dt_util
 
 from .const import AUTO, CACHE_SECONDI
@@ -629,7 +629,7 @@ class Raccolta:
             return None
 
     async def _pianta(self, c: dict, d: dict) -> dict | None:
-        """Ore di luce per area + la forma delle stanze (NeonPlan 3D) se disponibile."""
+        """Ore di luce per area, con il livello del piano (registro dei piani di HA) per impilare i blocchi."""
         reg, areg = er.async_get(self.hass), ar.async_get(self.hass)
         ore: dict[str, float] = {}
         for e in self.risolvi(d.get("fonte") or {"dominio": "light"}):
@@ -637,25 +637,10 @@ class Raccolta:
                 ore[area] = ore.get(area, 0) + self._conta(c, e, "on", "ore")
         if not ore:
             return None
-        aree = [{"id": a.id, "nome": a.name, "ore": round(ore.get(a.id, 0))} for a in areg.async_list_areas()]
-        stanze = await self.hass.async_add_executor_job(self._leggi_neonplan)
-        return {"aree": aree, "stanze": stanze}
-
-    def _leggi_neonplan(self) -> list | None:
-        percorso = self.hass.config.path(".storage", "neonplan3d.building")
-        try:
-            with open(percorso, encoding="utf-8") as f:
-                edificio = json.load(f)["data"]["building"]
-        except (OSError, ValueError, KeyError):
-            return None
-        out = []
-        for piano in edificio.get("floors", []):
-            for stanza in piano.get("rooms", []):
-                if stanza.get("hidden") or not stanza.get("points"):
-                    continue
-                out.append({"area": stanza.get("area_id"), "z": piano.get("elevation", 0),
-                            "punti": [[round(x, 2), round(y, 2)] for x, y in stanza["points"]]})
-        return out or None
+        livelli = {f.floor_id: f.level for f in fr.async_get(self.hass).async_list_floors()}
+        aree = [{"id": a.id, "nome": a.name, "ore": round(ore.get(a.id, 0)), "piano": livelli.get(a.floor_id)}
+                for a in areg.async_list_areas()]
+        return {"aree": aree}
 
     @staticmethod
     def _cerca(valori: dict, percorso: str) -> Any:

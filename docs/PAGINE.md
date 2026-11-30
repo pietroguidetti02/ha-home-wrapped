@@ -7,7 +7,8 @@ so they are good examples to copy.
 There are two ways to add your own:
 
 1. **A file** in `<config>/home_wrapped/pagine/` (e.g. `/config/home_wrapped/pagine/doorbell.json`).
-   No restart needed: it is read every time the Wrapped is opened.
+2. **The card YAML**, under `pagine:` (same structure, written as YAML). Handy for one dashboard only.
+   Card pages are used only when an **admin** is viewing, and they cannot use `eventi` data (that needs a file, point 1).
 2. **The card YAML**, under `pagine:` (same structure, written as YAML). Handy for one dashboard only.
 
 A page with the same `id` as a built-in one replaces it. Pages are shown by `ordine` (built-in: 10–99).
@@ -79,7 +80,7 @@ Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code w
 | `automazioni` | `{totale, quante, notte_pct, top: [{nome, valore, descrizione}]}` | `n`, `notte` (`[23, 5]`) |
 | `eventi` | `{totale, giorno, giorno_valore, top_<field>}` for an event type | `evento` (e.g. `flightradar24_entry`), `top`: event fields to find the most frequent value of |
 | `persone` | `[{nome, pct_casa, ore_fuori}]` | `fonte` (default: all `person`) |
-| `pianta` | rooms and light hours per area (NeonPlan 3D floor plan if installed) | `fonte` |
+| `pianta` | rooms and light hours per area (areas stacked by floor) | `fonte` |
 | `stato` | current state or `attributo` | |
 | `giorno_strano` | `{giorno, valore, media, volte, colpevoli: [{nome, valore}]}`: the most unusual day | |
 | `azioni_persone` | `[{nome, valore}]`: who did most things BY HAND (app/dashboard) | `domini` (default `["light"]`) |

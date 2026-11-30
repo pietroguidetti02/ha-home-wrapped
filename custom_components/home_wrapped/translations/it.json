@@ -65,6 +65,7 @@
         "data": {
           "barra_laterale": "Mostra nella barra laterale",
           "classifiche_persone": "Storie per persona (chi accende più luci, chi rientra più tardi)",
+          "descrizioni_per_tutti": "Mostra le descrizioni delle automazioni anche agli utenti non admin",
           "musica": "Musica di sottofondo (parte solo toccando ♪)",
           "ai_attiva": "Frasi scritte dall'AI",
           "ai_entita": "Agente AI da usare (vuoto = predefinito)"

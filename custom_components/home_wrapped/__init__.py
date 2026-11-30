@@ -63,6 +63,17 @@ def _leggi_pagine_utente(cartella: Path) -> list[dict]:
     return out
 
 
+def _senza_descrizioni(valori: dict) -> dict:
+    """Copia dei valori senza le descrizioni delle automazioni (la config delle automazioni e' roba da admin)."""
+    out = {}
+    for pid, v in valori.items():
+        if isinstance(v, dict) and any(isinstance(x, dict) and "top" in x for x in v.values()):
+            v = {k: ({**x, "top": [{**t, "descrizione": None} for t in x["top"]]} if isinstance(x, dict) and isinstance(x.get("top"), list) else x)
+                 for k, x in v.items()}
+        out[pid] = v
+    return out
+
+
 def _eventi_delle_pagine(pagine: list[dict]) -> tuple[set[str], dict[str, set[str]]]:
     eventi, campi = set(), {}
     for p in pagine:
@@ -172,7 +183,12 @@ async def ws_dati(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         connection.send_error(msg["id"], "not_loaded", "Home Wrapped is not set up")
         return
     utente = await hass.async_add_executor_job(_leggi_pagine_utente, Path(hass.config.path(CARTELLA_UTENTE, "pagine")))
-    extra = [dict(p, origine="card", ordine=p.get("ordine", 600)) for p in msg["pagine_extra"] if p.get("id")]
+    admin = connection.user.is_admin
+    # pagine_extra (dalla card): solo per gli admin, e mai dati "eventi" (ascoltatori sul bus): quelli solo dalle
+    # pagine incluse e dai file messi dall'admin in /config/home_wrapped/pagine/
+    extra = [dict(p, origine="card", ordine=p.get("ordine", 600),
+                  dati={k: d for k, d in (p.get("dati") or {}).items() if not (isinstance(d, dict) and d.get("tipo") == "eventi")})
+             for p in (msg["pagine_extra"] if admin else []) if p.get("id")]
     opzioni = dati.get("opzioni", {})
     spente = set(opzioni.get("pagine_spente", []))
     per_id: dict[str, dict] = {}
@@ -193,6 +209,8 @@ async def ws_dati(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     attuale = anno == ora.year and (not mese or mese == ora.month)
     mostrate = [pid for pid, d in risultato["diagnosi"].items()
                 if len(d["mancano"]) < len(d["fonti"]) or not d["fonti"]]
+    if not (admin or opzioni.get("descrizioni_per_tutti")):
+        risultato = {**risultato, "valori": _senza_descrizioni(risultato["valori"])}
     frasi = await dati["frasi"].async_frasi(f"{anno}-{mese or 0}", attuale, lang, risultato["valori"], mostrate)
     connection.send_result(msg["id"], {
         "pagine": pagine, **risultato, "frasi": frasi or {},

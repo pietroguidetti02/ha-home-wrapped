@@ -35,8 +35,8 @@ home-wrapped/
   (`dal_parziale`). Le statistiche a lungo termine (energia, temperature, pioggia, Pi-hole, Speedtest) invece
   coprono tutto l'anno da subito. Idea futura: recuperare dal recorder i pochi giorni ancora presenti al primo avvio.
 - `sensor.flightradar24*` e' ESCLUSO dal recorder qui: per gli aerei si contano gli eventi `flightradar24_entry`.
-- Piantina 3D: legge `.storage/neonplan3d.building` (stanze con area_id) se NeonPlan 3D e' installato; altrimenti
-  blocchi per Area. anteprima.html usa una casa finta (la piantina vera non va pubblicata).
+- Piantina 3D: un blocco per Area, impilati per livello del piano (registro dei piani di HA). Niente lettura dello storage di altre integrazioni (richiesta HACS).
+  anteprima.html usa una casa finta (la piantina vera non va pubblicata).
 
 ## Lezioni dalla revisione HACS di Seasonal Glass (Frenck, 02/11/2026) – gia' applicate
 1. Niente `requires_auth = False`: i dati passano SOLO dal websocket autenticato (`home_wrapped/dati`);

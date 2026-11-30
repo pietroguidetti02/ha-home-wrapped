@@ -69,6 +69,7 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         schema = vol.Schema({
             vol.Required("barra_laterale", default=o.get("barra_laterale", True)): selector.BooleanSelector(),
             vol.Required("classifiche_persone", default=o.get("classifiche_persone", True)): selector.BooleanSelector(),
+            vol.Required("descrizioni_per_tutti", default=o.get("descrizioni_per_tutti", False)): selector.BooleanSelector(),
             vol.Required("musica", default=o.get("musica", "sintetizzata")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=["sintetizzata", "nessuna"], translation_key="musica",
                                               mode=selector.SelectSelectorMode.LIST)),
