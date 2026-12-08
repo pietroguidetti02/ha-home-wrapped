@@ -7,9 +7,9 @@ so they are good examples to copy.
 There are two ways to add your own:
 
 1. **A file** in `<config>/home_wrapped/pagine/` (e.g. `/config/home_wrapped/pagine/doorbell.json`).
+   No restart needed: it is read every time the Wrapped is opened.
 2. **The card YAML**, under `pagine:` (same structure, written as YAML). Handy for one dashboard only.
    Card pages are used only when an **admin** is viewing, and they cannot use `eventi` data (that needs a file, point 1).
-2. **The card YAML**, under `pagine:` (same structure, written as YAML). Handy for one dashboard only.
 
 A page with the same `id` as a built-in one replaces it. Pages are shown by `ordine` (built-in: 10–99).
 A page disappears on its own when the values listed in `richiede` are missing, so a page about a device you
