@@ -63,6 +63,7 @@
         "title": "Aspetto",
         "description": "La pagina /home-wrapped si apre sempre a schermo intero; per la TV aggiungi ?ciclo=1. Frasi AI: all'agente scelto arrivano i numeri e i nomi delle storie (se è un servizio cloud, escono di casa).",
         "data": {
+          "lingua": "Lingua",
           "barra_laterale": "Mostra nella barra laterale",
           "classifiche_persone": "Storie per persona (chi accende più luci, chi rientra più tardi)",
           "descrizioni_per_tutti": "Mostra le descrizioni delle automazioni anche agli utenti non admin",

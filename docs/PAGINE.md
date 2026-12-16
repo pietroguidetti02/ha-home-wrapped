@@ -56,7 +56,7 @@ don't have never shows up empty.
 | `solo_anno` | `true` = not shown in the monthly recap |
 | `coriandoli` | `true` = confetti when the page opens |
 
-Texts can be a plain string or `{"it": "...", "en": "..."}` (any language code works, English is the fallback).
+Texts can be a plain string or `{"it": "...", "en": "..."}` (add `de`, `fr`, `es`, `nl` if you like; English is the fallback).
 
 ## Data (`dati`)
 

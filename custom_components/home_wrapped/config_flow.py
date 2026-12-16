@@ -8,6 +8,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import DOMAIN, FONTI_CONFIGURABILI
+from .lingue import disponibili, scegli, testo
 
 
 class HomeWrappedConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -66,7 +67,11 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         if user_input is not None:
             o.update(user_input)
             return await self.async_step_init()
+        voci = [{"value": "auto", "label": testo(self.hass, scegli(self.hass, o), "automatica")}]
+        voci += [{"value": k, "label": v["nome"]} for k, v in disponibili(self.hass).items()]
         schema = vol.Schema({
+            vol.Required("lingua", default=o.get("lingua", "auto")): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=voci, mode=selector.SelectSelectorMode.DROPDOWN)),
             vol.Required("barra_laterale", default=o.get("barra_laterale", True)): selector.BooleanSelector(),
             vol.Required("classifiche_persone", default=o.get("classifiche_persone", True)): selector.BooleanSelector(),
             vol.Required("descrizioni_per_tutti", default=o.get("descrizioni_per_tutti", False)): selector.BooleanSelector(),
@@ -84,27 +89,27 @@ class HomeWrappedOptionsFlow(OptionsFlow):
         if user_input is not None:
             return await self.async_step_init()
         dati = self.hass.data.get(DOMAIN, {})
-        lingua_it = (self.hass.config.language or "").startswith("it")
+        lingua = scegli(self.hass, self._opz())
         righe = []
         if (r := dati.get("raccolta")) is not None:
             from homeassistant.util import dt as dt_util  # noqa: PLC0415
             ris = await r.async_calcola(dt_util.now().year, dati.get("incluse", []))
             for p in dati.get("incluse", []):
                 d = ris["diagnosi"].get(p["id"], {})
-                nome = p.get("nome", {}).get("it" if lingua_it else "en", p["id"])
+                nomi = p.get("nome", {})
+                nome = nomi.get(lingua) or nomi.get("en") or p["id"]
                 fonti, mancano = d.get("fonti", {}), d.get("mancano", [])
                 if not fonti:
                     righe.append(f"- ✅ {nome}")
                 elif len(mancano) < len(fonti):
-                    extra = f" ({', '.join(mancano)} {'senza dati' if lingua_it else 'without data'})" if mancano else ""
+                    extra = f" ({', '.join(mancano)} {testo(self.hass, lingua, 'senza_dati')})" if mancano else ""
                     righe.append(f"- ✅ {nome}{extra}")
                 else:
                     trovate = sum(fonti.values())
-                    motivo = ((f"{trovate} entità trovate ma ancora nessun dato" if trovate else "nessuna entità adatta")
-                              if lingua_it else (f"{trovate} entities found but no data yet" if trovate else "no matching entities"))
+                    motivo = testo(self.hass, lingua, "trovate" if trovate else "nessuna", n=trovate)
                     righe.append(f"- ❌ {nome}: {motivo}")
             if ris.get("recuperati"):
-                righe.append(("\nRecuperati dal recorder: " if lingua_it else "\nRecovered from the recorder: ") + str(ris["recuperati"]))
+                righe.append("\n" + testo(self.hass, lingua, "recuperati", n=ris["recuperati"]))
         return self.async_show_form(step_id="diagnosi", data_schema=vol.Schema({}),
                                     description_placeholders={"elenco": "\n".join(righe) or "-"})
 
@@ -125,7 +130,7 @@ class HomeWrappedOptionsFlow(OptionsFlow):
     async def async_step_pagine(self, user_input=None) -> ConfigFlowResult:
         o = self._opz()
         incluse = self.hass.data.get(DOMAIN, {}).get("incluse", [])
-        lingua = "it" if (self.hass.config.language or "").startswith("it") else "en"
+        lingua = scegli(self.hass, o)
         if user_input is not None:
             o["pagine_spente"] = user_input.get("pagine_spente", [])
             o["escludi_tecniche"] = user_input.get("escludi_tecniche", True)

@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "El resumen del año de tu casa, en historias animadas. Tras la configuración, añade la tarjeta «Home Wrapped» a un panel. El recuento (luces, puertas, automatizaciones) empieza hoy; la energía, las temperaturas y la lluvia salen de las estadísticas que ya tienes."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Fuentes de datos",
+          "pagine": "Páginas y automatizaciones que ocultar",
+          "salva": "Guardar y cerrar",
+          "notifica": "Notificación anual",
+          "aspetto": "Apariencia",
+          "diagnosi": "Lo que he encontrado"
+        }
+      },
+      "fonti": {
+        "title": "Fuentes de datos",
+        "description": "Déjalo vacío para la detección automática. Open-Meteo: archivo meteorológico gratuito; solo recibe la ubicación de tu casa redondeada a 1 km aproximadamente.",
+        "data": {
+          "pioggia": "Lluvia (precipitación total)",
+          "temp_esterna": "Temperatura exterior",
+          "vento": "Velocidad del viento",
+          "pihole_bloccati": "Pi-hole: anuncios bloqueados hoy",
+          "pihole_percento": "Pi-hole: % bloqueado",
+          "velocita_download": "Velocidad de bajada de internet",
+          "velocita_upload": "Velocidad de subida de internet",
+          "meteo_storico": "Completar el tiempo con Open-Meteo (días sin datos de HA)"
+        }
+      },
+      "pagine": {
+        "title": "Páginas y automatizaciones",
+        "description": "Las páginas sin datos desaparecen solas: aquí puedes ocultar otras.",
+        "data": {
+          "pagine_spente": "Páginas ocultas",
+          "escludi_tecniche": "Excluir automatizaciones «técnicas» (más de 100 ejecuciones al día)",
+          "automazioni_escluse": "Automatizaciones que excluir"
+        }
+      },
+      "notifica": {
+        "title": "Notificación «Tu año está listo»",
+        "description": "Se envía una vez al año, como la de Spotify; al tocarla se abre el Wrapped a pantalla completa. En enero se refiere al año que acaba de terminar. Para probarla: acción home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Activada",
+          "notifica_servizi": "Enviar a (servicios de notificación)",
+          "notifica_giorno": "Día (MM-DD)",
+          "notifica_ora": "Hora",
+          "notifica_titolo": "Título (vacío = predeterminado)",
+          "notifica_testo": "Mensaje (vacío = predeterminado)",
+          "notifica_mensile": "También un resumen mensual (el día 1)"
+        }
+      },
+      "aspetto": {
+        "title": "Apariencia",
+        "description": "La página /home-wrapped siempre se abre a pantalla completa; para una TV añade ?ciclo=1. Textos con IA: el agente elegido recibe los números y nombres de las historias (si es un servicio en la nube, salen de tu casa).",
+        "data": {
+          "lingua": "Idioma",
+          "barra_laterale": "Mostrar en la barra lateral",
+          "classifiche_persone": "Historias por persona (quién enciende más luces, llegada más tardía)",
+          "descrizioni_per_tutti": "Mostrar las descripciones de las automatizaciones también a usuarios no administradores",
+          "musica": "Música de fondo (solo empieza al tocar ♪)",
+          "ai_attiva": "Textos escritos por IA",
+          "ai_entita": "Agente de IA que usar (vacío = predeterminado)"
+        }
+      },
+      "diagnosi": {
+        "title": "Lo que he encontrado",
+        "description": "{elenco}"
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Recalcular",
+      "description": "Vacía la caché para que los números se recalculen la próxima vez que se abra el Wrapped."
+    },
+    "invia_notifica": {
+      "name": "Enviar la notificación ahora",
+      "description": "Envía la notificación ahora a todos los servicios elegidos (prueba)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Sintetizada (sin archivos)",
+        "nessuna": "Ninguna"
+      }
+    }
+  }
+}

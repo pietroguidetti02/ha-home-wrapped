@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+- New languages: German, French, Spanish and Dutch (stories, cover page, card, notifications and settings).
+- New **Language** option in Configure → Appearance: automatic (each user's language) or fixed, handy for a TV.
+- Translations live in one file per language (`lingue/`): see `docs/TRANSLATIONS.md` to fix or add one.
+- Fixed: the neon house could sometimes stay empty.
+
 ## 0.1.1
 - No longer reads NeonPlan 3D storage: the neon house uses your Areas, stacked by Floor.
 - Card `pagine` are used only for admins and never with `eventi` data (files in `/config/home_wrapped/pagine/` still can).

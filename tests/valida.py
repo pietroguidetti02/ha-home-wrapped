@@ -77,6 +77,60 @@ def leggi_pagine(cartella: Path) -> list[dict]:
     return sorted(pagine, key=lambda p: p.get("ordine", 500))
 
 
+# ---------- lingue (lingue/*.json) ----------
+def leggi_lingue(cartella: Path) -> dict[str, dict]:
+    """it e en per prime, poi le altre in ordine alfabetico."""
+    nomi = sorted((f.stem for f in cartella.glob("*.json")), key=lambda n: (n not in ("it", "en"), n))
+    return {n: json.loads((cartella / f"{n}.json").read_text(encoding="utf-8")) for n in nomi}
+
+
+def traduci(o, lingue: dict[str, dict]):
+    """Copia della pagina: a ogni testo {it, en} aggiunge le altre lingue (cercate per testo inglese)."""
+    if isinstance(o, list):
+        return [traduci(x, lingue) for x in o]
+    if not isinstance(o, dict):
+        return o
+    if isinstance(o.get("en"), str) and "it" in o:
+        altre = {k: t for k, v in lingue.items() if k not in o and (t := v.get("pagine", {}).get(o["en"]))}
+        return {**o, **altre}
+    return {k: traduci(v, lingue) for k, v in o.items()}
+
+
+def _testi_inglesi(o) -> set[str]:
+    if isinstance(o, list):
+        return set().union(*map(_testi_inglesi, o))
+    if not isinstance(o, dict):
+        return set()
+    if isinstance(o.get("en"), str) and "it" in o:
+        return {o["en"]}
+    return set().union(*map(_testi_inglesi, o.values()))
+
+
+def _segni(t: str) -> tuple:
+    """Cio' che una traduzione deve conservare: {segnaposto} e numero di **grassetti**."""
+    return sorted(re.findall(r"\{[^}]*\}", t)), t.count("**")
+
+
+def controlla_lingue(lingue: dict[str, dict], pagine: list[dict]) -> tuple[list[str], list[str]]:
+    """(errori, avvisi). Un testo non tradotto e' solo un avviso: al suo posto si vede l'inglese."""
+    err, avvisi, testi, en = [], [], _testi_inglesi(pagine), lingue["en"]
+    for k, v in lingue.items():
+        if not re.fullmatch(r"[a-z]{2}", k):
+            err.append(f"lingue/{k}.json: il nome del file deve essere il codice di 2 lettere")
+        if len(v.get("mesi", [])) != 12 or not v.get("nome") or not v.get("nome_inglese"):
+            err.append(f"lingue/{k}.json: servono nome, nome_inglese e 12 mesi")
+        coppie = [(f"{s}.{c}", t, v.get(s, {}).get(c)) for s in ("ui", "integrazione") for c, t in en[s].items()]
+        if k not in ("it", "en"):
+            coppie += [(t, t, v.get("pagine", {}).get(t)) for t in sorted(testi)]
+            err += [f"lingue/{k}.json: testo che non esiste piu': {t!r}" for t in v.get("pagine", {}) if t not in testi]
+        for dove, originale, tradotto in coppie:
+            if not tradotto:
+                avvisi.append(f"lingue/{k}.json: manca {dove!r}")
+            elif _segni(originale) != _segni(tradotto):
+                err.append(f"lingue/{k}.json: segnaposto o grassetti diversi in {dove!r}")
+    return err, avvisi
+
+
 def main(argv: list[str]) -> int:
     blocchi, icone = blocchi_js(), icone_js()
     if argv:
@@ -86,7 +140,10 @@ def main(argv: list[str]) -> int:
             pagine += d if isinstance(d, list) else [d]
     else:
         pagine = leggi_pagine(RADICE / "pagine")
-    errori = [e for p in pagine for e in controlla(p, blocchi, icone)]
+    errori_lingue, avvisi = ([], []) if argv else controlla_lingue(leggi_lingue(RADICE / "lingue"), pagine)
+    for a in avvisi:
+        print("avviso", a)
+    errori = errori_lingue + [e for p in pagine for e in controlla(p, blocchi, icone)]
     ids = [p.get("id") for p in pagine]
     errori += [f"id ripetuto: {i}" for i in {i for i in ids if ids.count(i) > 1}]
     for e in errori:

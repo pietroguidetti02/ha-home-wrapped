@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "Der Jahresrückblick deines Zuhauses als animierte Storys. Füge nach der Einrichtung die Karte «Home Wrapped» zu einem Dashboard hinzu. Die Zählung (Lichter, Türen, Automationen) beginnt heute; Energie, Temperaturen und Regen kommen aus Statistiken, die du schon hast."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Datenquellen",
+          "pagine": "Seiten und Automationen ausblenden",
+          "salva": "Speichern und schließen",
+          "notifica": "Jährliche Benachrichtigung",
+          "aspetto": "Darstellung",
+          "diagnosi": "Was ich gefunden habe"
+        }
+      },
+      "fonti": {
+        "title": "Datenquellen",
+        "description": "Leer lassen für automatische Erkennung. Open-Meteo: kostenloses Wetterarchiv; es erhält nur deinen auf etwa 1 km gerundeten Standort.",
+        "data": {
+          "pioggia": "Regen (Gesamtniederschlag)",
+          "temp_esterna": "Außentemperatur",
+          "vento": "Windgeschwindigkeit",
+          "pihole_bloccati": "Pi-hole: heute blockierte Werbung",
+          "pihole_percento": "Pi-hole: % blockiert",
+          "velocita_download": "Internet-Downloadgeschwindigkeit",
+          "velocita_upload": "Internet-Uploadgeschwindigkeit",
+          "meteo_storico": "Wetterlücken mit Open-Meteo füllen (Tage ohne HA-Daten)"
+        }
+      },
+      "pagine": {
+        "title": "Seiten und Automationen",
+        "description": "Seiten ohne Daten verschwinden von selbst: Hier kannst du weitere ausblenden.",
+        "data": {
+          "pagine_spente": "Ausgeblendete Seiten",
+          "escludi_tecniche": "«Technische» Automationen ausschließen (mehr als 100 Ausführungen pro Tag)",
+          "automazioni_escluse": "Auszuschließende Automationen"
+        }
+      },
+      "notifica": {
+        "title": "Benachrichtigung «Dein Jahr ist fertig»",
+        "description": "Wird einmal im Jahr gesendet, wie bei Spotify; Antippen öffnet Wrapped im Vollbild. Im Januar bezieht sie sich auf das gerade beendete Jahr. Zum Testen: Aktion home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Aktiviert",
+          "notifica_servizi": "Senden an (Benachrichtigungsdienste)",
+          "notifica_giorno": "Tag (MM-TT)",
+          "notifica_ora": "Uhrzeit",
+          "notifica_titolo": "Titel (leer = Standard)",
+          "notifica_testo": "Nachricht (leer = Standard)",
+          "notifica_mensile": "Auch ein Monatsrückblick (am 1.)"
+        }
+      },
+      "aspetto": {
+        "title": "Darstellung",
+        "description": "Die Seite /home-wrapped öffnet sich immer im Vollbild; für einen TV ?ciclo=1 anhängen. KI-Texte: Der gewählte Agent erhält die Zahlen und Namen der Storys (bei einem Cloud-Dienst verlassen sie dein Zuhause).",
+        "data": {
+          "lingua": "Sprache",
+          "barra_laterale": "In der Seitenleiste anzeigen",
+          "classifiche_persone": "Storys pro Person (wer am meisten Licht schaltet, späteste Heimkehr)",
+          "descrizioni_per_tutti": "Beschreibungen der Automationen auch Benutzern ohne Adminrechte zeigen",
+          "musica": "Hintergrundmusik (startet erst beim Tippen auf ♪)",
+          "ai_attiva": "Von KI geschriebene Texte",
+          "ai_entita": "Zu verwendender KI-Agent (leer = Standard)"
+        }
+      },
+      "diagnosi": {
+        "title": "Was ich gefunden habe",
+        "description": "{elenco}"
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Neu berechnen",
+      "description": "Leert den Cache, damit die Zahlen beim nächsten Öffnen von Wrapped neu berechnet werden."
+    },
+    "invia_notifica": {
+      "name": "Benachrichtigung jetzt senden",
+      "description": "Sendet die Benachrichtigung jetzt an alle gewählten Dienste (Test)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Synthetisch (keine Dateien)",
+        "nessuna": "Keine"
+      }
+    }
+  }
+}

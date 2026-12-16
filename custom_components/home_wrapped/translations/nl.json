@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "Het jaaroverzicht van je huis, in geanimeerde verhalen. Voeg na de installatie de kaart «Home Wrapped» toe aan een dashboard. Het tellen (lampen, deuren, automatiseringen) begint vandaag; energie, temperaturen en regen komen uit statistieken die je al hebt."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Gegevensbronnen",
+          "pagine": "Te verbergen pagina's en automatiseringen",
+          "salva": "Opslaan en sluiten",
+          "notifica": "Jaarlijkse melding",
+          "aspetto": "Weergave",
+          "diagnosi": "Wat ik heb gevonden"
+        }
+      },
+      "fonti": {
+        "title": "Gegevensbronnen",
+        "description": "Laat leeg voor automatische detectie. Open-Meteo: gratis weerarchief; het ontvangt alleen je locatie, afgerond op ongeveer 1 km.",
+        "data": {
+          "pioggia": "Regen (totale neerslag)",
+          "temp_esterna": "Buitentemperatuur",
+          "vento": "Windsnelheid",
+          "pihole_bloccati": "Pi-hole: vandaag geblokkeerde advertenties",
+          "pihole_percento": "Pi-hole: % geblokkeerd",
+          "velocita_download": "Downloadsnelheid internet",
+          "velocita_upload": "Uploadsnelheid internet",
+          "meteo_storico": "Ontbrekend weer aanvullen met Open-Meteo (dagen zonder HA-gegevens)"
+        }
+      },
+      "pagine": {
+        "title": "Pagina's en automatiseringen",
+        "description": "Pagina's zonder gegevens verdwijnen vanzelf: hier kun je er meer verbergen.",
+        "data": {
+          "pagine_spente": "Verborgen pagina's",
+          "escludi_tecniche": "«Technische» automatiseringen uitsluiten (meer dan 100 uitvoeringen per dag)",
+          "automazioni_escluse": "Uit te sluiten automatiseringen"
+        }
+      },
+      "notifica": {
+        "title": "Melding «Je jaar staat klaar»",
+        "description": "Wordt één keer per jaar verstuurd, zoals bij Spotify; erop tikken opent Wrapped op volledig scherm. In januari gaat de melding over het afgelopen jaar. Nu testen: actie home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Ingeschakeld",
+          "notifica_servizi": "Versturen naar (meldingsdiensten)",
+          "notifica_giorno": "Dag (MM-DD)",
+          "notifica_ora": "Tijd",
+          "notifica_titolo": "Titel (leeg = standaard)",
+          "notifica_testo": "Bericht (leeg = standaard)",
+          "notifica_mensile": "Ook een maandoverzicht (op de 1e)"
+        }
+      },
+      "aspetto": {
+        "title": "Weergave",
+        "description": "De pagina /home-wrapped opent altijd op volledig scherm; voeg voor een tv ?ciclo=1 toe. AI-teksten: de gekozen agent ontvangt de cijfers en namen uit de verhalen (bij een clouddienst verlaten die je huis).",
+        "data": {
+          "lingua": "Taal",
+          "barra_laterale": "In de zijbalk tonen",
+          "classifiche_persone": "Verhalen per persoon (wie de meeste lampen schakelt, laatste thuiskomst)",
+          "descrizioni_per_tutti": "Beschrijvingen van automatiseringen ook tonen aan gebruikers zonder beheerdersrechten",
+          "musica": "Achtergrondmuziek (start pas na tikken op ♪)",
+          "ai_attiva": "Teksten geschreven door AI",
+          "ai_entita": "Te gebruiken AI-agent (leeg = standaard)"
+        }
+      },
+      "diagnosi": {
+        "title": "Wat ik heb gevonden",
+        "description": "{elenco}"
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Herberekenen",
+      "description": "Leegt de cache, zodat de cijfers opnieuw worden berekend als Wrapped weer wordt geopend."
+    },
+    "invia_notifica": {
+      "name": "Melding nu versturen",
+      "description": "Verstuurt de melding nu naar alle gekozen diensten (test)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Gesynthetiseerd (geen bestanden)",
+        "nessuna": "Geen"
+      }
+    }
+  }
+}

@@ -4,7 +4,11 @@
   "ordine": 10,
   "nome": {
    "it": "Apertura",
-   "en": "Intro"
+   "en": "Intro",
+   "de": "Intro",
+   "es": "Intro",
+   "fr": "Intro",
+   "nl": "Intro"
   },
   "palette": [
    "#121a3a",
@@ -22,21 +26,33 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Il tuo anno in casa",
-     "en": "Your year at home"
+     "en": "Your year at home",
+     "de": "Dein Jahr zuhause",
+     "es": "Tu año en casa",
+     "fr": "Votre année à la maison",
+     "nl": "Je jaar thuis"
     }
    },
    {
     "tipo": "titolone",
     "testo": {
      "it": "La tua casa {nel_periodo}",
-     "en": "Your home {nel_periodo}"
+     "en": "Your home {nel_periodo}",
+     "de": "Dein Zuhause {nel_periodo}",
+     "es": "Tu casa {nel_periodo}",
+     "fr": "Votre maison {nel_periodo}",
+     "nl": "Je huis {nel_periodo}"
     }
    },
    {
     "tipo": "testo",
     "testo": {
      "it": "Un anno di luci, porte, automazioni e cieli. Ecco cosa è successo davvero.",
-     "en": "A year of lights, doors, automations and skies. Here is what really happened."
+     "en": "A year of lights, doors, automations and skies. Here is what really happened.",
+     "de": "Ein Jahr voller Lichter, Türen, Automationen und Himmel. Das ist wirklich passiert.",
+     "es": "Un año de luces, puertas, automatizaciones y cielos. Esto es lo que pasó de verdad.",
+     "fr": "Une année de lumières, de portes, d'automatisations et de ciels. Voici ce qui s'est vraiment passé.",
+     "nl": "Een jaar vol lampen, deuren, automatiseringen en luchten. Dit is er echt gebeurd."
     }
    },
    {
@@ -44,14 +60,22 @@
     "ritardo": 1.1,
     "testo": {
      "it": "I conteggi partono dal **{dal_parziale|data}**, quando hai installato Home Wrapped.",
-     "en": "Counts start on **{dal_parziale|data}**, when you installed Home Wrapped."
+     "en": "Counts start on **{dal_parziale|data}**, when you installed Home Wrapped.",
+     "de": "Gezählt wird ab dem **{dal_parziale|data}**, als du Home Wrapped installiert hast.",
+     "es": "El recuento empieza el **{dal_parziale|data}**, cuando instalaste Home Wrapped.",
+     "fr": "Le comptage commence le **{dal_parziale|data}**, quand vous avez installé Home Wrapped.",
+     "nl": "Het tellen begon op **{dal_parziale|data}**, toen je Home Wrapped installeerde."
     }
    },
    {
     "tipo": "etichetta",
     "testo": {
      "it": "Tocca per andare avanti →",
-     "en": "Tap to continue →"
+     "en": "Tap to continue →",
+     "de": "Zum Fortfahren tippen →",
+     "es": "Toca para continuar →",
+     "fr": "Touchez pour continuer →",
+     "nl": "Tik om verder te gaan →"
     }
    }
   ]
@@ -61,7 +85,11 @@
   "ordine": 20,
   "nome": {
    "it": "Automazioni",
-   "en": "Automations"
+   "en": "Automations",
+   "de": "Automationen",
+   "es": "Automatizaciones",
+   "fr": "Automatisations",
+   "nl": "Automatiseringen"
   },
   "palette": [
    "#0e3b2e",
@@ -88,14 +116,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Automazioni",
-     "en": "Automations"
+     "en": "Automations",
+     "de": "Automationen",
+     "es": "Automatizaciones",
+     "fr": "Automatisations",
+     "nl": "Automatiseringen"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Il tuo assistente non ha mai dormito",
-     "en": "Your assistant never slept"
+     "en": "Your assistant never slept",
+     "de": "Dein Assistent hat nie geschlafen",
+     "es": "Tu asistente nunca durmió",
+     "fr": "Votre assistant n'a jamais dormi",
+     "nl": "Je assistent sliep nooit"
     }
    },
    {
@@ -103,14 +139,22 @@
     "valore": "auto.totale",
     "unita": {
      "it": "esecuzioni",
-     "en": "runs"
+     "en": "runs",
+     "de": "Ausführungen",
+     "es": "ejecuciones",
+     "fr": "exécutions",
+     "nl": "uitvoeringen"
     }
    },
    {
     "tipo": "testo",
     "testo": {
      "it": "**{auto.quante}** automazioni hanno lavorato per te. Il **{auto.notte_pct}%** delle esecuzioni è avvenuto di notte.",
-     "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night."
+     "en": "**{auto.quante}** automations worked for you. **{auto.notte_pct}%** of the runs happened at night.",
+     "de": "**{auto.quante}** Automationen haben für dich gearbeitet. **{auto.notte_pct} %** der Ausführungen fanden nachts statt.",
+     "es": "**{auto.quante}** automatizaciones trabajaron para ti. El **{auto.notte_pct} %** de las ejecuciones fue de noche.",
+     "fr": "**{auto.quante}** automatisations ont travaillé pour vous. **{auto.notte_pct} %** des exécutions ont eu lieu la nuit.",
+     "nl": "**{auto.quante}** automatiseringen werkten voor je. **{auto.notte_pct}%** van de uitvoeringen was 's nachts."
     }
    },
    {
@@ -118,7 +162,11 @@
     "ritardo": 1.4,
     "testo": {
      "it": "Non contate {auto.escluse} automazioni «tecniche» o escluse da te.",
-     "en": "{auto.escluse} «technical» or excluded automations are not counted."
+     "en": "{auto.escluse} «technical» or excluded automations are not counted.",
+     "de": "{auto.escluse} «technische» oder ausgeschlossene Automationen werden nicht gezählt.",
+     "es": "{auto.escluse} automatizaciones «técnicas» o excluidas no se cuentan.",
+     "fr": "{auto.escluse} automatisations « techniques » ou exclues ne sont pas comptées.",
+     "nl": "{auto.escluse} «technische» of uitgesloten automatiseringen worden niet meegeteld."
     }
    }
   ]
@@ -129,7 +177,11 @@
   "durata": 10,
   "nome": {
    "it": "Le automazioni più scattate",
-   "en": "Top automations"
+   "en": "Top automations",
+   "de": "Top-Automationen",
+   "es": "Top automatizaciones",
+   "fr": "Top automatisations",
+   "nl": "Topautomatiseringen"
   },
   "palette": [
    "#0b3a3a",
@@ -150,14 +202,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Le più scattate",
-     "en": "Most triggered"
+     "en": "Most triggered",
+     "de": "Am häufigsten ausgelöst",
+     "es": "Las más activadas",
+     "fr": "Les plus déclenchées",
+     "nl": "Vaakst geactiveerd"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "La tua top 5",
-     "en": "Your top 5"
+     "en": "Your top 5",
+     "de": "Deine Top 5",
+     "es": "Tu top 5",
+     "fr": "Votre top 5",
+     "nl": "Jouw top 5"
     }
    },
    {
@@ -172,7 +232,11 @@
   "ordine": 30,
   "nome": {
    "it": "Luci",
-   "en": "Lights"
+   "en": "Lights",
+   "de": "Lichter",
+   "es": "Luces",
+   "fr": "Lumières",
+   "nl": "Lampen"
   },
   "palette": [
    "#4a2600",
@@ -216,7 +280,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Luci",
-     "en": "Lights"
+     "en": "Lights",
+     "de": "Lichter",
+     "es": "Luces",
+     "fr": "Lumières",
+     "nl": "Lampen"
     }
    },
    {
@@ -224,7 +292,11 @@
     "valore": "ore",
     "unita": {
      "it": "ore di luce accesa",
-     "en": "hours of light on"
+     "en": "hours of light on",
+     "de": "Stunden Licht",
+     "es": "horas de luz",
+     "fr": "heures de lumière",
+     "nl": "uren licht"
     },
     "decimali": 0
    },
@@ -236,7 +308,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Le hai accese **{volte}** volte. La più accesa: **{top.0.nome}**.",
-     "en": "You switched them on **{volte}** times. The brightest: **{top.0.nome}**."
+     "en": "You switched them on **{volte}** times. The brightest: **{top.0.nome}**.",
+     "de": "Du hast sie **{volte}** Mal eingeschaltet. Am längsten an: **{top.0.nome}**.",
+     "es": "Las encendiste **{volte}** veces. La más usada: **{top.0.nome}**.",
+     "fr": "Vous les avez allumées **{volte}** fois. La plus utilisée : **{top.0.nome}**.",
+     "nl": "Je deed ze **{volte}** keer aan. De grootste brander: **{top.0.nome}**."
     }
    },
    {
@@ -252,7 +328,11 @@
   "durata": 11,
   "nome": {
    "it": "La casa al neon",
-   "en": "Neon house"
+   "en": "Neon house",
+   "de": "Neonhaus",
+   "es": "Casa de neón",
+   "fr": "Maison néon",
+   "nl": "Neonhuis"
   },
   "palette": [
    "#05060f",
@@ -281,14 +361,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "La casa al neon",
-     "en": "Neon house"
+     "en": "Neon house",
+     "de": "Neonhaus",
+     "es": "Casa de neón",
+     "fr": "Maison néon",
+     "nl": "Neonhuis"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Dove si è accesa la luce",
-     "en": "Where the lights were on"
+     "en": "Where the lights were on",
+     "de": "Wo das Licht brannte",
+     "es": "Dónde brillaron las luces",
+     "fr": "Là où les lumières brillaient",
+     "nl": "Waar het licht brandde"
     }
    },
    {
@@ -296,11 +384,19 @@
     "valore": "pianta",
     "poco": {
      "it": "poco",
-     "en": "little"
+     "en": "little",
+     "de": "wenig",
+     "es": "poco",
+     "fr": "peu",
+     "nl": "weinig"
     },
     "tanto": {
      "it": "tanto",
-     "en": "a lot"
+     "en": "a lot",
+     "de": "viel",
+     "es": "mucho",
+     "fr": "beaucoup",
+     "nl": "veel"
     }
    }
   ]
@@ -310,7 +406,11 @@
   "ordine": 40,
   "nome": {
    "it": "Clima",
-   "en": "Climate"
+   "en": "Climate",
+   "de": "Klima",
+   "es": "Clima",
+   "fr": "Climat",
+   "nl": "Klimaat"
   },
   "palette": [
    "#4a0f0f",
@@ -355,14 +455,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Clima",
-     "en": "Climate"
+     "en": "Climate",
+     "de": "Klima",
+     "es": "Clima",
+     "fr": "Climat",
+     "nl": "Klimaat"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Un anno di estremi",
-     "en": "A year of extremes"
+     "en": "A year of extremes",
+     "de": "Ein Jahr der Extreme",
+     "es": "Un año de extremos",
+     "fr": "Une année d'extrêmes",
+     "nl": "Een jaar vol uitersten"
     }
    },
    {
@@ -372,21 +480,33 @@
       "testo": "{caldo.valore|1}°",
       "etichetta": {
        "it": "il più caldo · {caldo.giorno|data}",
-       "en": "hottest · {caldo.giorno|data}"
+       "en": "hottest · {caldo.giorno|data}",
+       "de": "am wärmsten · {caldo.giorno|data}",
+       "es": "el más cálido · {caldo.giorno|data}",
+       "fr": "le plus chaud · {caldo.giorno|data}",
+       "nl": "warmst · {caldo.giorno|data}"
       }
      },
      {
       "testo": "{freddo.valore|1}°",
       "etichetta": {
        "it": "il più freddo · {freddo.giorno|data}",
-       "en": "coldest · {freddo.giorno|data}"
+       "en": "coldest · {freddo.giorno|data}",
+       "de": "am kältesten · {freddo.giorno|data}",
+       "es": "el más frío · {freddo.giorno|data}",
+       "fr": "le plus froid · {freddo.giorno|data}",
+       "nl": "koudst · {freddo.giorno|data}"
       }
      },
      {
       "valore": "riscaldamento",
       "etichetta": {
        "it": "ore di riscaldamento",
-       "en": "heating hours"
+       "en": "heating hours",
+       "de": "Heizstunden",
+       "es": "horas de calefacción",
+       "fr": "heures de chauffage",
+       "nl": "uren verwarming"
       },
       "decimali": 0
      },
@@ -394,7 +514,11 @@
       "valore": "clima",
       "etichetta": {
        "it": "ore di condizionatore",
-       "en": "A/C hours"
+       "en": "A/C hours",
+       "de": "Klimaanlagen-Stunden",
+       "es": "horas de aire acondicionado",
+       "fr": "heures de clim",
+       "nl": "uren airco"
       },
       "decimali": 0
      }
@@ -405,7 +529,11 @@
     "ritardo": 2.8,
     "testo": {
      "it": "Meteo storico: {fonte_meteo}",
-     "en": "Weather history: {fonte_meteo}"
+     "en": "Weather history: {fonte_meteo}",
+     "de": "Wetterverlauf: {fonte_meteo}",
+     "es": "Histórico meteorológico: {fonte_meteo}",
+     "fr": "Historique météo : {fonte_meteo}",
+     "nl": "Weergeschiedenis: {fonte_meteo}"
     }
    }
   ]
@@ -416,7 +544,11 @@
   "durata": 9,
   "nome": {
    "it": "Il clima giorno per giorno",
-   "en": "Climate day by day"
+   "en": "Climate day by day",
+   "de": "Klima Tag für Tag",
+   "es": "El clima día a día",
+   "fr": "Le climat jour après jour",
+   "nl": "Klimaat dag voor dag"
   },
   "palette": [
    "#3a0d1a",
@@ -445,14 +577,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Temperatura esterna",
-     "en": "Outdoor temperature"
+     "en": "Outdoor temperature",
+     "de": "Außentemperatur",
+     "es": "Temperatura exterior",
+     "fr": "Température extérieure",
+     "nl": "Buitentemperatuur"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Come è cambiato il tuo anno",
-     "en": "How your year changed"
+     "en": "How your year changed",
+     "de": "So hat sich dein Jahr verändert",
+     "es": "Cómo cambió tu año",
+     "fr": "Comment votre année a changé",
+     "nl": "Hoe je jaar veranderde"
     }
    },
    {
@@ -462,11 +602,19 @@
     "minimo": true,
     "etichetta_max": {
      "it": "max",
-     "en": "max"
+     "en": "max",
+     "de": "max.",
+     "es": "máx.",
+     "fr": "max",
+     "nl": "max"
     },
     "etichetta_min": {
      "it": "min",
-     "en": "min"
+     "en": "min",
+     "de": "min.",
+     "es": "mín.",
+     "fr": "min",
+     "nl": "min"
     }
    },
    {
@@ -474,7 +622,11 @@
     "ritardo": 2.6,
     "testo": {
      "it": "La fascia chiara va dalla minima alla massima di ogni giorno.",
-     "en": "The light band goes from each day's low to its high."
+     "en": "The light band goes from each day's low to its high.",
+     "de": "Das helle Band reicht vom Tiefst- bis zum Höchstwert jedes Tages.",
+     "es": "La banda clara va de la mínima a la máxima de cada día.",
+     "fr": "La bande claire va du minimum au maximum de chaque jour.",
+     "nl": "De lichte band loopt van het minimum tot het maximum van elke dag."
     }
    },
    {
@@ -482,7 +634,11 @@
     "ritardo": 2.8,
     "testo": {
      "it": "Meteo storico: {fonte_meteo}",
-     "en": "Weather history: {fonte_meteo}"
+     "en": "Weather history: {fonte_meteo}",
+     "de": "Wetterverlauf: {fonte_meteo}",
+     "es": "Histórico meteorológico: {fonte_meteo}",
+     "fr": "Historique météo : {fonte_meteo}",
+     "nl": "Weergeschiedenis: {fonte_meteo}"
     }
    }
   ]
@@ -492,7 +648,11 @@
   "ordine": 50,
   "nome": {
    "it": "Pannelli solari",
-   "en": "Solar"
+   "en": "Solar",
+   "de": "Solar",
+   "es": "Solar",
+   "fr": "Solaire",
+   "nl": "Zonne-energie"
   },
   "palette": [
    "#5a3b00",
@@ -544,7 +704,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Pannelli solari",
-     "en": "Solar panels"
+     "en": "Solar panels",
+     "de": "Solaranlage",
+     "es": "Paneles solares",
+     "fr": "Panneaux solaires",
+     "nl": "Zonnepanelen"
     }
    },
    {
@@ -552,7 +716,11 @@
     "valore": "prodotti",
     "unita": {
      "it": "kWh prodotti dal sole",
-     "en": "kWh from the sun"
+     "en": "kWh from the sun",
+     "de": "kWh von der Sonne",
+     "es": "kWh del sol",
+     "fr": "kWh du soleil",
+     "nl": "kWh van de zon"
     },
     "decimali": 0
    },
@@ -566,7 +734,11 @@
     "valore": "autoconsumo",
     "etichetta": {
      "it": "consumata in casa",
-     "en": "used at home"
+     "en": "used at home",
+     "de": "selbst verbraucht",
+     "es": "usado en casa",
+     "fr": "utilisé à la maison",
+     "nl": "thuis gebruikt"
     }
    },
    {
@@ -576,7 +748,11 @@
       "valore": "risparmio",
       "etichetta": {
        "it": "€ risparmiati (stima a 0,25 €/kWh)",
-       "en": "€ saved (est. 0.25 €/kWh)"
+       "en": "€ saved (est. 0.25 €/kWh)",
+       "de": "€ gespart (geschätzt 0,25 €/kWh)",
+       "es": "€ ahorrados (est. 0,25 €/kWh)",
+       "fr": "€ économisés (est. 0,25 €/kWh)",
+       "nl": "€ bespaard (geschat, 0,25 €/kWh)"
       },
       "decimali": 0
      },
@@ -584,7 +760,11 @@
       "valore": "co2",
       "etichetta": {
        "it": "kg di CO₂ evitati",
-       "en": "kg CO₂ avoided"
+       "en": "kg CO₂ avoided",
+       "de": "kg CO₂ vermieden",
+       "es": "kg de CO₂ evitados",
+       "fr": "kg de CO₂ évités",
+       "nl": "kg CO₂ vermeden"
       },
       "decimali": 0
      }
@@ -594,7 +774,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Giorno migliore: **{migliore.giorno|data}** con {migliore.valore|1} kWh.",
-     "en": "Best day: **{migliore.giorno|data}** with {migliore.valore|1} kWh."
+     "en": "Best day: **{migliore.giorno|data}** with {migliore.valore|1} kWh.",
+     "de": "Bester Tag: **{migliore.giorno|data}** mit {migliore.valore|1} kWh.",
+     "es": "Mejor día: **{migliore.giorno|data}** con {migliore.valore|1} kWh.",
+     "fr": "Meilleur jour : **{migliore.giorno|data}** avec {migliore.valore|1} kWh.",
+     "nl": "Beste dag: **{migliore.giorno|data}** met {migliore.valore|1} kWh."
     }
    }
   ]
@@ -605,7 +789,11 @@
   "durata": 9,
   "nome": {
    "it": "Il sole giorno per giorno",
-   "en": "Solar day by day"
+   "en": "Solar day by day",
+   "de": "Solar Tag für Tag",
+   "es": "La energía solar día a día",
+   "fr": "Le solaire jour après jour",
+   "nl": "Zonne-energie dag voor dag"
   },
   "palette": [
    "#4a3000",
@@ -638,14 +826,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Produzione solare",
-     "en": "Solar production"
+     "en": "Solar production",
+     "de": "Solarproduktion",
+     "es": "Producción solar",
+     "fr": "Production solaire",
+     "nl": "Zonneproductie"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Il sole, giorno per giorno",
-     "en": "The sun, day by day"
+     "en": "The sun, day by day",
+     "de": "Die Sonne, Tag für Tag",
+     "es": "El sol, día a día",
+     "fr": "Le soleil, jour après jour",
+     "nl": "De zon, dag voor dag"
     }
    },
    {
@@ -654,7 +850,11 @@
     "unita": " kWh",
     "etichetta_max": {
      "it": "record",
-     "en": "record"
+     "en": "record",
+     "de": "Rekord",
+     "es": "récord",
+     "fr": "record",
+     "nl": "record"
     }
    },
    {
@@ -662,7 +862,11 @@
     "ritardo": 2.6,
     "testo": {
      "it": "Il giorno migliore è stato il **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
-     "en": "Your best day was **{migliore.giorno|data}**: {migliore.valore|1} kWh."
+     "en": "Your best day was **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
+     "de": "Dein bester Tag war der **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
+     "es": "Tu mejor día fue el **{migliore.giorno|data}**: {migliore.valore|1} kWh.",
+     "fr": "Votre meilleur jour : le **{migliore.giorno|data}**, avec {migliore.valore|1} kWh.",
+     "nl": "Je beste dag was **{migliore.giorno|data}**: {migliore.valore|1} kWh."
     }
    }
   ]
@@ -672,7 +876,11 @@
   "ordine": 55,
   "nome": {
    "it": "Consumi",
-   "en": "Consumption"
+   "en": "Consumption",
+   "de": "Verbrauch",
+   "es": "Consumo",
+   "fr": "Consommation",
+   "nl": "Verbruik"
   },
   "palette": [
    "#062c4a",
@@ -715,7 +923,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Consumi",
-     "en": "Consumption"
+     "en": "Consumption",
+     "de": "Verbrauch",
+     "es": "Consumo",
+     "fr": "Consommation",
+     "nl": "Verbruik"
     }
    },
    {
@@ -723,7 +935,11 @@
     "valore": "totale",
     "unita": {
      "it": "kWh presi dalla rete",
-     "en": "kWh from the grid"
+     "en": "kWh from the grid",
+     "de": "kWh aus dem Netz",
+     "es": "kWh de la red",
+     "fr": "kWh du réseau",
+     "nl": "kWh van het net"
     },
     "decimali": 0
    },
@@ -738,7 +954,11 @@
     "unita": " kWh",
     "etichetta_max": {
      "it": "picco",
-     "en": "peak"
+     "en": "peak",
+     "de": "Spitze",
+     "es": "pico",
+     "fr": "pic",
+     "nl": "piek"
     }
    },
    {
@@ -746,7 +966,11 @@
     "ritardo": 2.6,
     "testo": {
      "it": "Abbastanza per caricare **{telefoni|0}** telefoni.",
-     "en": "Enough to charge **{telefoni|0}** phones."
+     "en": "Enough to charge **{telefoni|0}** phones.",
+     "de": "Genug, um **{telefoni|0}** Handys zu laden.",
+     "es": "Suficiente para cargar **{telefoni|0}** teléfonos.",
+     "fr": "De quoi recharger **{telefoni|0}** téléphones.",
+     "nl": "Genoeg om **{telefoni|0}** telefoons op te laden."
     }
    }
   ]
@@ -756,7 +980,11 @@
   "ordine": 57,
   "nome": {
    "it": "Acqua e gas",
-   "en": "Water and gas"
+   "en": "Water and gas",
+   "de": "Wasser und Gas",
+   "es": "Agua y gas",
+   "fr": "Eau et gaz",
+   "nl": "Water en gas"
   },
   "palette": [
    "#04263f",
@@ -798,7 +1026,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Acqua e gas",
-     "en": "Water and gas"
+     "en": "Water and gas",
+     "de": "Wasser und Gas",
+     "es": "Agua y gas",
+     "fr": "Eau et gaz",
+     "nl": "Water en gas"
     }
    },
    {
@@ -808,7 +1040,11 @@
       "valore": "acqua",
       "etichetta": {
        "it": "acqua (unità del contatore)",
-       "en": "water (meter units)"
+       "en": "water (meter units)",
+       "de": "Wasser (Einheit des Zählers)",
+       "es": "agua (unidad del contador)",
+       "fr": "eau (unité du compteur)",
+       "nl": "water (eenheid van de meter)"
       },
       "decimali": 0
      },
@@ -816,7 +1052,11 @@
       "valore": "gas",
       "etichetta": {
        "it": "gas (unità del contatore)",
-       "en": "gas (meter units)"
+       "en": "gas (meter units)",
+       "de": "Gas (Einheit des Zählers)",
+       "es": "gas (unidad del contador)",
+       "fr": "gaz (unité du compteur)",
+       "nl": "gas (eenheid van de meter)"
       },
       "decimali": 0
      }
@@ -832,7 +1072,11 @@
     "valore": "acqua_giorni",
     "etichetta_max": {
      "it": "picco",
-     "en": "peak"
+     "en": "peak",
+     "de": "Spitze",
+     "es": "pico",
+     "fr": "pic",
+     "nl": "piek"
     },
     "decimali": 0
    }
@@ -843,7 +1087,11 @@
   "ordine": 60,
   "nome": {
    "it": "Meteo",
-   "en": "Weather"
+   "en": "Weather",
+   "de": "Wetter",
+   "es": "Tiempo",
+   "fr": "Météo",
+   "nl": "Weer"
   },
   "palette": [
    "#14213d",
@@ -883,7 +1131,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Meteo",
-     "en": "Weather"
+     "en": "Weather",
+     "de": "Wetter",
+     "es": "Tiempo",
+     "fr": "Météo",
+     "nl": "Weer"
     }
    },
    {
@@ -891,7 +1143,11 @@
     "valore": "pioggia",
     "unita": {
      "it": "mm di pioggia",
-     "en": "mm of rain"
+     "en": "mm of rain",
+     "de": "mm Regen",
+     "es": "mm de lluvia",
+     "fr": "mm de pluie",
+     "nl": "mm regen"
     },
     "decimali": 0
    },
@@ -906,14 +1162,22 @@
       "testo": "{bagnato.valore|0} mm",
       "etichetta": {
        "it": "giorno più bagnato · {bagnato.giorno|data}",
-       "en": "wettest day · {bagnato.giorno|data}"
+       "en": "wettest day · {bagnato.giorno|data}",
+       "de": "regenreichster Tag · {bagnato.giorno|data}",
+       "es": "día más lluvioso · {bagnato.giorno|data}",
+       "fr": "jour le plus pluvieux · {bagnato.giorno|data}",
+       "nl": "natste dag · {bagnato.giorno|data}"
       }
      },
      {
       "valore": "vento",
       "etichetta": {
        "it": "raffica massima",
-       "en": "max gust"
+       "en": "max gust",
+       "de": "stärkste Böe",
+       "es": "racha máxima",
+       "fr": "rafale maximale",
+       "nl": "zwaarste windstoot"
       },
       "decimali": 0
      }
@@ -923,7 +1187,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Una piscina profonda **{pioggia|x0.1|0} cm** sul tetto.",
-     "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof."
+     "en": "A **{pioggia|x0.1|0} cm** deep pool on your roof.",
+     "de": "Ein **{pioggia|x0.1|0} cm** tiefer Pool auf deinem Dach.",
+     "es": "Una piscina de **{pioggia|x0.1|0} cm** de profundidad en tu tejado.",
+     "fr": "Une piscine de **{pioggia|x0.1|0} cm** de profondeur sur votre toit.",
+     "nl": "Een zwembad van **{pioggia|x0.1|0} cm** diep op je dak."
     }
    },
    {
@@ -931,7 +1199,11 @@
     "ritardo": 2.8,
     "testo": {
      "it": "Meteo storico: {fonte_meteo}",
-     "en": "Weather history: {fonte_meteo}"
+     "en": "Weather history: {fonte_meteo}",
+     "de": "Wetterverlauf: {fonte_meteo}",
+     "es": "Histórico meteorológico: {fonte_meteo}",
+     "fr": "Historique météo : {fonte_meteo}",
+     "nl": "Weergeschiedenis: {fonte_meteo}"
     }
    }
   ]
@@ -941,7 +1213,11 @@
   "ordine": 61,
   "nome": {
    "it": "Che tempo ha fatto",
-   "en": "What the sky did"
+   "en": "What the sky did",
+   "de": "Was der Himmel gemacht hat",
+   "es": "Lo que hizo el cielo",
+   "fr": "Ce que le ciel a fait",
+   "nl": "Wat de lucht deed"
   },
   "palette": [
    "#0b2f5a",
@@ -1014,14 +1290,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Che tempo ha fatto",
-     "en": "What the sky did"
+     "en": "What the sky did",
+     "de": "Was der Himmel gemacht hat",
+     "es": "Lo que hizo el cielo",
+     "fr": "Ce que le ciel a fait",
+     "nl": "Wat de lucht deed"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Sole, pioggia e nebbia",
-     "en": "Sun, rain and fog"
+     "en": "Sun, rain and fog",
+     "de": "Sonne, Regen und Nebel",
+     "es": "Sol, lluvia y niebla",
+     "fr": "Soleil, pluie et brouillard",
+     "nl": "Zon, regen en mist"
     }
    },
    {
@@ -1031,7 +1315,11 @@
       "valore": "giorni_sole",
       "etichetta": {
        "it": "giorni di sereno",
-       "en": "clear days"
+       "en": "clear days",
+       "de": "klare Tage",
+       "es": "días despejados",
+       "fr": "jours dégagés",
+       "nl": "heldere dagen"
       },
       "decimali": 0
      },
@@ -1039,7 +1327,11 @@
       "valore": "giorni_pioggia",
       "etichetta": {
        "it": "giorni di pioggia",
-       "en": "rainy days"
+       "en": "rainy days",
+       "de": "Regentage",
+       "es": "días de lluvia",
+       "fr": "jours de pluie",
+       "nl": "regendagen"
       },
       "decimali": 0
      },
@@ -1047,7 +1339,11 @@
       "valore": "giorni_nebbia",
       "etichetta": {
        "it": "giorni di nebbia",
-       "en": "foggy days"
+       "en": "foggy days",
+       "de": "Nebeltage",
+       "es": "días de niebla",
+       "fr": "jours de brouillard",
+       "nl": "mistdagen"
       },
       "decimali": 0
      },
@@ -1055,7 +1351,11 @@
       "valore": "giorni_neve",
       "etichetta": {
        "it": "giorni di neve",
-       "en": "snowy days"
+       "en": "snowy days",
+       "de": "Schneetage",
+       "es": "días de nieve",
+       "fr": "jours de neige",
+       "nl": "sneeuwdagen"
       },
       "decimali": 0
      }
@@ -1065,7 +1365,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Ore sommate dallo stato del meteo, divise per 24.",
-     "en": "Hours from your weather entity, divided by 24."
+     "en": "Hours from your weather entity, divided by 24.",
+     "de": "Stunden deiner Wetter-Entität, geteilt durch 24.",
+     "es": "Horas de tu entidad meteorológica, divididas entre 24.",
+     "fr": "Heures de votre entité météo, divisées par 24.",
+     "nl": "Uren van je weerentiteit, gedeeld door 24."
     }
    }
   ]
@@ -1075,7 +1379,11 @@
   "ordine": 65,
   "nome": {
    "it": "Aerei",
-   "en": "Planes"
+   "en": "Planes",
+   "de": "Flugzeuge",
+   "es": "Aviones",
+   "fr": "Avions",
+   "nl": "Vliegtuigen"
   },
   "palette": [
    "#0a1f44",
@@ -1106,7 +1414,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Il cielo sopra casa",
-     "en": "The sky above you"
+     "en": "The sky above you",
+     "de": "Der Himmel über dir",
+     "es": "El cielo sobre ti",
+     "fr": "Le ciel au-dessus de vous",
+     "nl": "De lucht boven je"
     }
    },
    {
@@ -1114,7 +1426,11 @@
     "valore": "voli.totale",
     "unita": {
      "it": "aerei passati sopra di te",
-     "en": "planes flew over your home"
+     "en": "planes flew over your home",
+     "de": "Flugzeuge flogen über dein Zuhause",
+     "es": "aviones volaron sobre tu casa",
+     "fr": "avions ont survolé votre maison",
+     "nl": "vliegtuigen vlogen over je huis"
     }
    },
    {
@@ -1124,7 +1440,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Record il **{voli.giorno|data}** con {voli.giorno_valore} voli.",
-     "en": "Record on **{voli.giorno|data}** with {voli.giorno_valore} flights."
+     "en": "Record on **{voli.giorno|data}** with {voli.giorno_valore} flights.",
+     "de": "Rekord am **{voli.giorno|data}** mit {voli.giorno_valore} Flügen.",
+     "es": "Récord el **{voli.giorno|data}** con {voli.giorno_valore} vuelos.",
+     "fr": "Record le **{voli.giorno|data}** avec {voli.giorno_valore} vols.",
+     "nl": "Record op **{voli.giorno|data}** met {voli.giorno_valore} vluchten."
     }
    },
    {
@@ -1132,7 +1452,11 @@
     "ritardo": 1,
     "testo": {
      "it": "Compagnia più vista: **{voli.top_airline_short}**. Aereo più comune: **{voli.top_aircraft_model}**.",
-     "en": "Most seen airline: **{voli.top_airline_short}**. Most common aircraft: **{voli.top_aircraft_model}**."
+     "en": "Most seen airline: **{voli.top_airline_short}**. Most common aircraft: **{voli.top_aircraft_model}**.",
+     "de": "Häufigste Airline: **{voli.top_airline_short}**. Häufigstes Flugzeug: **{voli.top_aircraft_model}**.",
+     "es": "Aerolínea más vista: **{voli.top_airline_short}**. Avión más común: **{voli.top_aircraft_model}**.",
+     "fr": "Compagnie la plus vue : **{voli.top_airline_short}**. Avion le plus courant : **{voli.top_aircraft_model}**.",
+     "nl": "Meest geziene maatschappij: **{voli.top_airline_short}**. Meest voorkomende vliegtuig: **{voli.top_aircraft_model}**."
     }
    }
   ]
@@ -1142,7 +1466,11 @@
   "ordine": 70,
   "nome": {
    "it": "Porte",
-   "en": "Doors"
+   "en": "Doors",
+   "de": "Türen",
+   "es": "Puertas",
+   "fr": "Portes",
+   "nl": "Deuren"
   },
   "palette": [
    "#3d0b3a",
@@ -1211,7 +1539,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Porte e finestre",
-     "en": "Doors and windows"
+     "en": "Doors and windows",
+     "de": "Türen und Fenster",
+     "es": "Puertas y ventanas",
+     "fr": "Portes et fenêtres",
+     "nl": "Deuren en ramen"
     }
    },
    {
@@ -1219,7 +1551,11 @@
     "valore": "aperture",
     "unita": {
      "it": "aperture",
-     "en": "openings"
+     "en": "openings",
+     "de": "Öffnungen",
+     "es": "aperturas",
+     "fr": "ouvertures",
+     "nl": "keer geopend"
     }
    },
    {
@@ -1234,7 +1570,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Giorno più trafficato: **{record.giorno|data}** con {record.valore} aperture.",
-     "en": "Busiest day: **{record.giorno|data}** with {record.valore} openings."
+     "en": "Busiest day: **{record.giorno|data}** with {record.valore} openings.",
+     "de": "Tag mit den meisten Öffnungen: **{record.giorno|data}** ({record.valore}).",
+     "es": "Día con más movimiento: **{record.giorno|data}** con {record.valore} aperturas.",
+     "fr": "Jour le plus chargé : **{record.giorno|data}** avec {record.valore} ouvertures.",
+     "nl": "Drukste dag: **{record.giorno|data}** met {record.valore} keer open."
     }
    },
    {
@@ -1251,7 +1591,11 @@
   "durata": 9,
   "nome": {
    "it": "Sicurezza",
-   "en": "Security"
+   "en": "Security",
+   "de": "Sicherheit",
+   "es": "Seguridad",
+   "fr": "Sécurité",
+   "nl": "Beveiliging"
   },
   "palette": [
    "#2a0505",
@@ -1301,14 +1645,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Sicurezza",
-     "en": "Security"
+     "en": "Security",
+     "de": "Sicherheit",
+     "es": "Seguridad",
+     "fr": "Sécurité",
+     "nl": "Beveiliging"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "La casa ha fatto la guardia",
-     "en": "Your home stood guard"
+     "en": "Your home stood guard",
+     "de": "Dein Zuhause hielt Wache",
+     "es": "Tu casa montó guardia",
+     "fr": "Votre maison a monté la garde",
+     "nl": "Je huis hield de wacht"
     }
    },
    {
@@ -1316,7 +1668,11 @@
     "valore": "ore_inserito",
     "unita": {
      "it": "ore di allarme inserito",
-     "en": "hours armed"
+     "en": "hours armed",
+     "de": "Stunden scharf",
+     "es": "horas con alarma",
+     "fr": "heures sous alarme",
+     "nl": "uren ingeschakeld"
     },
     "decimali": 0
    },
@@ -1327,14 +1683,22 @@
       "valore": "inserimenti",
       "etichetta": {
        "it": "inserimenti",
-       "en": "times armed"
+       "en": "times armed",
+       "de": "Mal scharf geschaltet",
+       "es": "veces activada",
+       "fr": "activations de l'alarme",
+       "nl": "keer ingeschakeld"
       }
      },
      {
       "testo": "{scatti}",
       "etichetta": {
        "it": "volte che è scattato",
-       "en": "times triggered"
+       "en": "times triggered",
+       "de": "Mal ausgelöst",
+       "es": "veces que saltó",
+       "fr": "déclenchements de l'alarme",
+       "nl": "keer afgegaan"
       }
      }
     ]
@@ -1343,7 +1707,11 @@
     "tipo": "testo",
     "testo": {
      "it": "I sensori di movimento più attivi:",
-     "en": "Busiest motion sensors:"
+     "en": "Busiest motion sensors:",
+     "de": "Aktivste Bewegungsmelder:",
+     "es": "Sensores de movimiento más activos:",
+     "fr": "Détecteurs de mouvement les plus actifs :",
+     "nl": "Drukste bewegingssensoren:"
     }
    },
    {
@@ -1359,7 +1727,11 @@
   "ordine": 80,
   "nome": {
    "it": "Telecamere (Frigate)",
-   "en": "Cameras (Frigate)"
+   "en": "Cameras (Frigate)",
+   "de": "Kameras (Frigate)",
+   "es": "Cámaras (Frigate)",
+   "fr": "Caméras (Frigate)",
+   "nl": "Camera's (Frigate)"
   },
   "palette": [
    "#0d1b12",
@@ -1436,14 +1808,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Telecamere",
-     "en": "Cameras"
+     "en": "Cameras",
+     "de": "Kameras",
+     "es": "Cámaras",
+     "fr": "Caméras",
+     "nl": "Camera's"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Frigate ha visto tutto",
-     "en": "Frigate saw everything"
+     "en": "Frigate saw everything",
+     "de": "Frigate hat alles gesehen",
+     "es": "Frigate lo vio todo",
+     "fr": "Frigate a tout vu",
+     "nl": "Frigate zag alles"
     }
    },
    {
@@ -1451,7 +1831,11 @@
     "valore": "persone",
     "unita": {
      "it": "passaggi di persone",
-     "en": "people sightings"
+     "en": "people sightings",
+     "de": "Personen gesichtet",
+     "es": "personas detectadas",
+     "fr": "personnes aperçues",
+     "nl": "keer personen gezien"
     }
    },
    {
@@ -1461,14 +1845,22 @@
       "valore": "auto",
       "etichetta": {
        "it": "auto",
-       "en": "cars"
+       "en": "cars",
+       "de": "Autos",
+       "es": "coches",
+       "fr": "voitures",
+       "nl": "auto's"
       }
      },
      {
       "valore": "animali",
       "etichetta": {
        "it": "animali",
-       "en": "animals"
+       "en": "animals",
+       "de": "Tiere",
+       "es": "animales",
+       "fr": "animaux",
+       "nl": "dieren"
       }
      }
     ]
@@ -1477,7 +1869,11 @@
     "tipo": "testo",
     "testo": {
      "it": "La più trafficata: **{top.0.nome}**. Giorno record: **{record.giorno|data}**.",
-     "en": "Busiest: **{top.0.nome}**. Record day: **{record.giorno|data}**."
+     "en": "Busiest: **{top.0.nome}**. Record day: **{record.giorno|data}**.",
+     "de": "Am meisten los: **{top.0.nome}**. Rekordtag: **{record.giorno|data}**.",
+     "es": "La más activa: **{top.0.nome}**. Día récord: **{record.giorno|data}**.",
+     "fr": "La plus active : **{top.0.nome}**. Jour record : **{record.giorno|data}**.",
+     "nl": "Drukste: **{top.0.nome}**. Recorddag: **{record.giorno|data}**."
     }
    }
   ]
@@ -1487,7 +1883,11 @@
   "ordine": 85,
   "nome": {
    "it": "Internet",
-   "en": "Internet"
+   "en": "Internet",
+   "de": "Internet",
+   "es": "Internet",
+   "fr": "Internet",
+   "nl": "Internet"
   },
   "palette": [
    "#03141f",
@@ -1528,14 +1928,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Internet",
-     "en": "Internet"
+     "en": "Internet",
+     "de": "Internet",
+     "es": "Internet",
+     "fr": "Internet",
+     "nl": "Internet"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "La rete di casa",
-     "en": "Your home network"
+     "en": "Your home network",
+     "de": "Dein Heimnetzwerk",
+     "es": "Tu red doméstica",
+     "fr": "Votre réseau domestique",
+     "nl": "Je thuisnetwerk"
     }
    },
    {
@@ -1543,7 +1951,11 @@
     "valore": "bloccati",
     "unita": {
      "it": "pubblicità e tracker bloccati",
-     "en": "ads and trackers blocked"
+     "en": "ads and trackers blocked",
+     "de": "Werbung und Tracker blockiert",
+     "es": "anuncios y rastreadores bloqueados",
+     "fr": "pubs et traqueurs bloqués",
+     "nl": "advertenties en trackers geblokkeerd"
     }
    },
    {
@@ -1553,14 +1965,22 @@
       "valore": "percento",
       "etichetta": {
        "it": "% delle richieste",
-       "en": "% of requests"
+       "en": "% of requests",
+       "de": "% der Anfragen",
+       "es": "% de las solicitudes",
+       "fr": "% des requêtes",
+       "nl": "% van de verzoeken"
       }
      },
      {
       "valore": "download",
       "etichetta": {
        "it": "Mbps medi in download",
-       "en": "Mbps avg download"
+       "en": "Mbps avg download",
+       "de": "Mbit/s Download im Schnitt",
+       "es": "Mbps de bajada de media",
+       "fr": "Mbit/s en réception (moyenne)",
+       "nl": "Mbps download gemiddeld"
       },
       "decimali": 1
      },
@@ -1568,7 +1988,11 @@
       "valore": "upload",
       "etichetta": {
        "it": "Mbps medi in upload",
-       "en": "Mbps avg upload"
+       "en": "Mbps avg upload",
+       "de": "Mbit/s Upload im Schnitt",
+       "es": "Mbps de subida de media",
+       "fr": "Mbit/s en envoi (moyenne)",
+       "nl": "Mbps upload gemiddeld"
       },
       "decimali": 1
      }
@@ -1581,7 +2005,11 @@
   "ordine": 86,
   "nome": {
    "it": "Elettrodomestici",
-   "en": "Appliances"
+   "en": "Appliances",
+   "de": "Haushaltsgeräte",
+   "es": "Electrodomésticos",
+   "fr": "Électroménager",
+   "nl": "Huishoudelijke apparaten"
   },
   "palette": [
    "#06302f",
@@ -1653,14 +2081,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Elettrodomestici",
-     "en": "Appliances"
+     "en": "Appliances",
+     "de": "Haushaltsgeräte",
+     "es": "Electrodomésticos",
+     "fr": "Électroménager",
+     "nl": "Huishoudelijke apparaten"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Hanno lavorato più di te",
-     "en": "They worked harder than you"
+     "en": "They worked harder than you",
+     "de": "Sie haben mehr gearbeitet als du",
+     "es": "Trabajaron más que tú",
+     "fr": "Ils ont travaillé plus que vous",
+     "nl": "Ze werkten harder dan jij"
     }
    },
    {
@@ -1670,21 +2106,33 @@
       "valore": "lavatrice",
       "etichetta": {
        "it": "lavatrici",
-       "en": "laundry loads"
+       "en": "laundry loads",
+       "de": "Waschgänge",
+       "es": "lavados de ropa",
+       "fr": "lessives",
+       "nl": "wasbeurten"
       }
      },
      {
       "valore": "lavastoviglie",
       "etichetta": {
        "it": "lavastoviglie",
-       "en": "dishwasher runs"
+       "en": "dishwasher runs",
+       "de": "Spülgänge",
+       "es": "ciclos de lavavajillas",
+       "fr": "cycles de lave-vaisselle",
+       "nl": "vaatwasbeurten"
       }
      },
      {
       "valore": "asciugatrice",
       "etichetta": {
        "it": "asciugature",
-       "en": "dryer runs"
+       "en": "dryer runs",
+       "de": "Trocknergänge",
+       "es": "ciclos de secadora",
+       "fr": "cycles de sèche-linge",
+       "nl": "droogbeurten"
       }
      }
     ]
@@ -1693,7 +2141,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Contati dai sensori di potenza: un ciclo inizia quando superano 100 W.",
-     "en": "Counted from power sensors: a cycle starts above 100 W."
+     "en": "Counted from power sensors: a cycle starts above 100 W.",
+     "de": "Gezählt über Leistungssensoren: Ein Durchgang beginnt über 100 W.",
+     "es": "Contado con sensores de potencia: un ciclo empieza por encima de 100 W.",
+     "fr": "Compté grâce aux capteurs de puissance : un cycle commence au-dessus de 100 W.",
+     "nl": "Geteld met vermogenssensoren: een beurt begint boven 100 W."
     }
    }
   ]
@@ -1703,7 +2155,11 @@
   "ordine": 87,
   "nome": {
    "it": "Auto",
-   "en": "Car"
+   "en": "Car",
+   "de": "Auto",
+   "es": "Coche",
+   "fr": "Voiture",
+   "nl": "Auto"
   },
   "palette": [
    "#101820",
@@ -1748,7 +2204,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "In auto",
-     "en": "On the road"
+     "en": "On the road",
+     "de": "Unterwegs",
+     "es": "En la carretera",
+     "fr": "Sur la route",
+     "nl": "Onderweg"
     }
    },
    {
@@ -1756,7 +2216,11 @@
     "valore": "km",
     "unita": {
      "it": "km percorsi",
-     "en": "km driven"
+     "en": "km driven",
+     "de": "gefahrene km",
+     "es": "km recorridos",
+     "fr": "km parcourus",
+     "nl": "km gereden"
     },
     "decimali": 0
    },
@@ -1768,7 +2232,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Il **{giri|0}%** di un giro del mondo.",
-     "en": "**{giri|0}%** of a trip around the world."
+     "en": "**{giri|0}%** of a trip around the world.",
+     "de": "**{giri|0} %** einer Erdumrundung.",
+     "es": "**{giri|0} %** de una vuelta al mundo.",
+     "fr": "**{giri|0} %** d'un tour du monde.",
+     "nl": "**{giri|0}%** van een rondje om de wereld."
     }
    }
   ]
@@ -1778,7 +2246,11 @@
   "ordine": 88,
   "nome": {
    "it": "Robot di casa",
-   "en": "Home robots"
+   "en": "Home robots",
+   "de": "Haushaltsroboter",
+   "es": "Robots domésticos",
+   "fr": "Robots domestiques",
+   "nl": "Huisrobots"
   },
   "palette": [
    "#0f2a1a",
@@ -1824,14 +2296,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Robot di casa",
-     "en": "Home robots"
+     "en": "Home robots",
+     "de": "Haushaltsroboter",
+     "es": "Robots domésticos",
+     "fr": "Robots domestiques",
+     "nl": "Huisrobots"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "I tuoi aiutanti instancabili",
-     "en": "Your tireless helpers"
+     "en": "Your tireless helpers",
+     "de": "Deine unermüdlichen Helfer",
+     "es": "Tus ayudantes incansables",
+     "fr": "Vos assistants infatigables",
+     "nl": "Je onvermoeibare helpers"
     }
    },
    {
@@ -1841,7 +2321,11 @@
       "valore": "aspirapolvere",
       "etichetta": {
        "it": "ore di aspirapolvere",
-       "en": "hours vacuuming"
+       "en": "hours vacuuming",
+       "de": "Stunden gesaugt",
+       "es": "horas aspirando",
+       "fr": "heures d'aspirateur",
+       "nl": "uren gestofzuigd"
       },
       "decimali": 0
      },
@@ -1849,14 +2333,22 @@
       "valore": "pulizie",
       "etichetta": {
        "it": "pulizie",
-       "en": "cleanings"
+       "en": "cleanings",
+       "de": "Reinigungen",
+       "es": "limpiezas",
+       "fr": "nettoyages",
+       "nl": "schoonmaakbeurten"
       }
      },
      {
       "valore": "tosaerba",
       "etichetta": {
        "it": "ore di tosaerba",
-       "en": "hours mowing"
+       "en": "hours mowing",
+       "de": "Stunden gemäht",
+       "es": "horas cortando el césped",
+       "fr": "heures de tonte",
+       "nl": "uren gemaaid"
       },
       "decimali": 0
      }
@@ -1869,7 +2361,11 @@
   "ordine": 90,
   "nome": {
    "it": "Persone",
-   "en": "People"
+   "en": "People",
+   "de": "Personen",
+   "es": "Personas",
+   "fr": "Personnes",
+   "nl": "Personen"
   },
   "palette": [
    "#173d12",
@@ -1896,14 +2392,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Persone",
-     "en": "People"
+     "en": "People",
+     "de": "Personen",
+     "es": "Personas",
+     "fr": "Personnes",
+     "nl": "Personen"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "{persone.0.nome} è il re del divano",
-     "en": "{persone.0.nome} rules the couch"
+     "en": "{persone.0.nome} rules the couch",
+     "de": "{persone.0.nome} regiert das Sofa",
+     "es": "{persone.0.nome} reina en el sofá",
+     "fr": "{persone.0.nome} règne sur le canapé",
+     "nl": "{persone.0.nome} heerst over de bank"
     }
    },
    {
@@ -1911,7 +2415,11 @@
     "valore": "persone.0.pct_casa",
     "unita": {
      "it": "% del tempo a casa",
-     "en": "% of the time at home"
+     "en": "% of the time at home",
+     "de": "% der Zeit zuhause",
+     "es": "% del tiempo en casa",
+     "fr": "% du temps à la maison",
+     "nl": "% van de tijd thuis"
     }
    },
    {
@@ -1933,7 +2441,11 @@
   "privacy": true,
   "nome": {
    "it": "Chi fa cosa in famiglia",
-   "en": "Who does what"
+   "en": "Who does what",
+   "de": "Wer macht was",
+   "es": "Quién hace qué",
+   "fr": "Qui fait quoi",
+   "nl": "Wie doet wat"
   },
   "palette": [
    "#3b1d00",
@@ -1969,14 +2481,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "In famiglia",
-     "en": "In the family"
+     "en": "In the family",
+     "de": "In der Familie",
+     "es": "En familia",
+     "fr": "En famille",
+     "nl": "In het gezin"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "{azioni.0.nome} non sta mai fermo",
-     "en": "{azioni.0.nome} never sits still"
+     "en": "{azioni.0.nome} never sits still",
+     "de": "{azioni.0.nome} steht nie still",
+     "es": "{azioni.0.nome} no para ni un momento",
+     "fr": "{azioni.0.nome} ne tient pas en place",
+     "nl": "{azioni.0.nome} zit nooit stil"
     }
    },
    {
@@ -1989,7 +2509,11 @@
     "ritardo": 1.2,
     "testo": {
      "it": "Rientro più tardi: **{rientri.0.nome}** alle **{rientri.0.ora}** il {rientri.0.giorno|data}.",
-     "en": "Latest homecoming: **{rientri.0.nome}** at **{rientri.0.ora}** on {rientri.0.giorno|data}."
+     "en": "Latest homecoming: **{rientri.0.nome}** at **{rientri.0.ora}** on {rientri.0.giorno|data}.",
+     "de": "Späteste Heimkehr: **{rientri.0.nome}** um **{rientri.0.ora}** am {rientri.0.giorno|data}.",
+     "es": "Llegada más tardía: **{rientri.0.nome}** a las **{rientri.0.ora}** el {rientri.0.giorno|data}.",
+     "fr": "Retour le plus tardif : **{rientri.0.nome}** à **{rientri.0.ora}** le {rientri.0.giorno|data}.",
+     "nl": "Laatste thuiskomst: **{rientri.0.nome}** om **{rientri.0.ora}** op {rientri.0.giorno|data}."
     }
    },
    {
@@ -1997,7 +2521,11 @@
     "ritardo": 1.6,
     "testo": {
      "it": "Contano solo le azioni fatte a mano dall'app o dalla dashboard.",
-     "en": "Only manual actions from the app or dashboard count."
+     "en": "Only manual actions from the app or dashboard count.",
+     "de": "Es zählen nur manuelle Aktionen über App oder Dashboard.",
+     "es": "Solo cuentan las acciones manuales desde la app o el panel.",
+     "fr": "Seules les actions manuelles depuis l'application ou le tableau de bord comptent.",
+     "nl": "Alleen handmatige acties via de app of het dashboard tellen mee."
     }
    }
   ]
@@ -2007,7 +2535,11 @@
   "ordine": 92,
   "nome": {
    "it": "Il giorno più strano",
-   "en": "The strangest day"
+   "en": "The strangest day",
+   "de": "Der seltsamste Tag",
+   "es": "El día más extraño",
+   "fr": "Le jour le plus étrange",
+   "nl": "De vreemdste dag"
   },
   "palette": [
    "#2b0a3d",
@@ -2033,14 +2565,22 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Il giorno più strano",
-     "en": "The strangest day"
+     "en": "The strangest day",
+     "de": "Der seltsamste Tag",
+     "es": "El día más extraño",
+     "fr": "Le jour le plus étrange",
+     "nl": "De vreemdste dag"
     }
    },
    {
     "tipo": "titolo",
     "testo": {
      "it": "Il {giorno.giorno|data} la casa è impazzita",
-     "en": "On {giorno.giorno|data} your home went wild"
+     "en": "On {giorno.giorno|data} your home went wild",
+     "de": "Am {giorno.giorno|data} war bei dir die Hölle los",
+     "es": "El {giorno.giorno|data} tu casa se volvió loca",
+     "fr": "Le {giorno.giorno|data}, votre maison s'est emballée",
+     "nl": "Op {giorno.giorno|data} ging je huis los"
     }
    },
    {
@@ -2049,14 +2589,22 @@
     "decimali": 1,
     "unita": {
      "it": "volte più movimentato del solito",
-     "en": "times busier than usual"
+     "en": "times busier than usual",
+     "de": "mal so viel los wie sonst",
+     "es": "veces más actividad de lo habitual",
+     "fr": "fois plus d'activité que d'habitude",
+     "nl": "keer zo druk als normaal"
     }
    },
    {
     "tipo": "testo",
     "testo": {
      "it": "**{giorno.valore}** attivazioni contro una media di {giorno.media}. I colpevoli:",
-     "en": "**{giorno.valore}** activations against an average of {giorno.media}. The culprits:"
+     "en": "**{giorno.valore}** activations against an average of {giorno.media}. The culprits:",
+     "de": "**{giorno.valore}** Aktivierungen bei einem Durchschnitt von {giorno.media}. Die Schuldigen:",
+     "es": "**{giorno.valore}** activaciones frente a una media de {giorno.media}. Los culpables:",
+     "fr": "**{giorno.valore}** activations contre une moyenne de {giorno.media}. Les coupables :",
+     "nl": "**{giorno.valore}** activeringen tegenover een gemiddelde van {giorno.media}. De schuldigen:"
     }
    },
    {
@@ -2072,7 +2620,11 @@
   "ordine": 95,
   "nome": {
    "it": "TV e media",
-   "en": "TV & media"
+   "en": "TV & media",
+   "de": "TV & Medien",
+   "es": "TV y multimedia",
+   "fr": "TV et médias",
+   "nl": "TV en media"
   },
   "palette": [
    "#1d1036",
@@ -2112,7 +2664,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "TV e media",
-     "en": "TV & media"
+     "en": "TV & media",
+     "de": "TV & Medien",
+     "es": "TV y multimedia",
+     "fr": "TV et médias",
+     "nl": "TV en media"
     }
    },
    {
@@ -2120,7 +2676,11 @@
     "valore": "ore",
     "unita": {
      "it": "ore di riproduzione",
-     "en": "hours of playback"
+     "en": "hours of playback",
+     "de": "Stunden Wiedergabe",
+     "es": "horas de reproducción",
+     "fr": "heures de lecture",
+     "nl": "uren afgespeeld"
     },
     "decimali": 0
    },
@@ -2132,7 +2692,11 @@
     "tipo": "testo",
     "testo": {
      "it": "Il più usato: **{top.0.nome}**.",
-     "en": "Most used: **{top.0.nome}**."
+     "en": "Most used: **{top.0.nome}**.",
+     "de": "Am meisten genutzt: **{top.0.nome}**.",
+     "es": "Lo más usado: **{top.0.nome}**.",
+     "fr": "Le plus utilisé : **{top.0.nome}**.",
+     "nl": "Meest gebruikt: **{top.0.nome}**."
     }
    },
    {
@@ -2148,7 +2712,11 @@
   "ordine": 98,
   "nome": {
    "it": "Personalità domotica",
-   "en": "Smart home personality"
+   "en": "Smart home personality",
+   "de": "Smart-Home-Persönlichkeit",
+   "es": "Personalidad domótica",
+   "fr": "Personnalité domotique",
+   "nl": "Smarthome-persoonlijkheid"
   },
   "coriandoli": true,
   "palette": [
@@ -2210,7 +2778,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "La tua personalità domotica",
-     "en": "Your smart home personality"
+     "en": "Your smart home personality",
+     "de": "Deine Smart-Home-Persönlichkeit",
+     "es": "Tu personalidad domótica",
+     "fr": "Votre personnalité domotique",
+     "nl": "Jouw smarthome-persoonlijkheid"
     }
    },
    {
@@ -2220,109 +2792,201 @@
      "nottambulo": {
       "nome": {
        "it": "Il Nottambulo",
-       "en": "The Night Owl"
+       "en": "The Night Owl",
+       "de": "Die Nachteule",
+       "es": "Ave nocturna",
+       "fr": "L'oiseau de nuit",
+       "nl": "De nachtuil"
       },
       "tratto": {
        "it": "Luci notturne",
-       "en": "Night lights"
+       "en": "Night lights",
+       "de": "Nachtlichter",
+       "es": "Luces nocturnas",
+       "fr": "Lumières nocturnes",
+       "nl": "Nachtlampjes"
       },
       "descrizione": {
        "it": "Il {automazioni.auto.notte_pct}% delle automazioni parte di notte. La casa ti conosce meglio al buio.",
-       "en": "{automazioni.auto.notte_pct}% of your automations run at night. Your home knows you best in the dark."
+       "en": "{automazioni.auto.notte_pct}% of your automations run at night. Your home knows you best in the dark.",
+       "de": "{automazioni.auto.notte_pct} % deiner Automationen laufen nachts. Dein Zuhause kennt dich am besten im Dunkeln.",
+       "es": "El {automazioni.auto.notte_pct} % de tus automatizaciones se ejecuta de noche. Tu casa te conoce mejor a oscuras.",
+       "fr": "{automazioni.auto.notte_pct} % de vos automatisations tournent la nuit. C'est dans le noir que votre maison vous connaît le mieux.",
+       "nl": "{automazioni.auto.notte_pct}% van je automatiseringen draait 's nachts. Je huis kent je het best in het donker."
       }
      },
      "regista": {
       "nome": {
        "it": "Il Regista",
-       "en": "The Director"
+       "en": "The Director",
+       "de": "Der Regisseur",
+       "es": "Al mando de todo",
+       "fr": "Le chef d'orchestre",
+       "nl": "De regisseur"
       },
       "tratto": {
        "it": "Tutto automatico",
-       "en": "Everything automated"
+       "en": "Everything automated",
+       "de": "Alles automatisiert",
+       "es": "Todo automatizado",
+       "fr": "Tout est automatisé",
+       "nl": "Alles geautomatiseerd"
       },
       "descrizione": {
        "it": "{automazioni.auto.totale} esecuzioni: in casa tua non si muove foglia senza un'automazione.",
-       "en": "{automazioni.auto.totale} runs: nothing moves in your home without an automation."
+       "en": "{automazioni.auto.totale} runs: nothing moves in your home without an automation.",
+       "de": "{automazioni.auto.totale} Ausführungen: Ohne Automation bewegt sich bei dir nichts.",
+       "es": "{automazioni.auto.totale} ejecuciones: en tu casa nada se mueve sin una automatización.",
+       "fr": "{automazioni.auto.totale} exécutions : chez vous, rien ne bouge sans automatisation.",
+       "nl": "{automazioni.auto.totale} uitvoeringen: in jouw huis beweegt niets zonder automatisering."
       }
      },
      "ecologista": {
       "nome": {
        "it": "L'Ecologista",
-       "en": "The Eco Hero"
+       "en": "The Eco Hero",
+       "de": "Öko-Legende",
+       "es": "Leyenda ecológica",
+       "fr": "Le héros écolo",
+       "nl": "De ecoheld"
       },
       "tratto": {
        "it": "Sole in tasca",
-       "en": "Sun-powered"
+       "en": "Sun-powered",
+       "de": "Mit Sonnenkraft",
+       "es": "Con energía solar",
+       "fr": "À l'énergie solaire",
+       "nl": "Op zonne-energie"
       },
       "descrizione": {
        "it": "Hai usato in casa il {solare.autoconsumo|0}% di quello che hai prodotto.",
-       "en": "You used {solare.autoconsumo|0}% of your own solar energy."
+       "en": "You used {solare.autoconsumo|0}% of your own solar energy.",
+       "de": "Du hast {solare.autoconsumo|0} % deines eigenen Solarstroms genutzt.",
+       "es": "Usaste el {solare.autoconsumo|0} % de tu propia energía solar.",
+       "fr": "Vous avez utilisé {solare.autoconsumo|0} % de votre propre énergie solaire.",
+       "nl": "Je gebruikte {solare.autoconsumo|0}% van je eigen zonne-energie."
       }
      },
      "pantofolaio": {
       "nome": {
        "it": "Il Pantofolaio",
-       "en": "The Homebody"
+       "en": "The Homebody",
+       "de": "Der Stubenhocker",
+       "es": "Alma casera",
+       "fr": "Le casanier",
+       "nl": "De huismus"
       },
       "tratto": {
        "it": "Divano d'oro",
-       "en": "Golden couch"
+       "en": "Golden couch",
+       "de": "Goldenes Sofa",
+       "es": "Sofá de oro",
+       "fr": "Canapé d'or",
+       "nl": "Gouden bank"
       },
       "descrizione": {
        "it": "Casa dolce casa: {persone.persone.0.pct_casa}% del tempo tra le tue mura.",
-       "en": "Home sweet home: {persone.persone.0.pct_casa}% of the time inside."
+       "en": "Home sweet home: {persone.persone.0.pct_casa}% of the time inside.",
+       "de": "Trautes Heim: {persone.persone.0.pct_casa} % der Zeit zuhause.",
+       "es": "Hogar, dulce hogar: el {persone.persone.0.pct_casa} % del tiempo en casa.",
+       "fr": "On n'est bien que chez soi : {persone.persone.0.pct_casa} % du temps à la maison.",
+       "nl": "Oost west, thuis best: {persone.persone.0.pct_casa}% van de tijd binnen."
       }
      },
      "osservatore": {
       "nome": {
        "it": "L'Osservatore del Cielo",
-       "en": "The Sky Watcher"
+       "en": "The Sky Watcher",
+       "de": "Der Himmelsbeobachter",
+       "es": "Vigía del cielo",
+       "fr": "L'observateur du ciel",
+       "nl": "De luchtspotter"
       },
       "tratto": {
        "it": "Occhio al cielo",
-       "en": "Eyes on the sky"
+       "en": "Eyes on the sky",
+       "de": "Augen am Himmel",
+       "es": "Ojos en el cielo",
+       "fr": "Les yeux au ciel",
+       "nl": "Ogen op de lucht"
       },
       "descrizione": {
        "it": "{aerei.voli.totale} aerei seguiti dal divano.",
-       "en": "{aerei.voli.totale} planes tracked from the couch."
+       "en": "{aerei.voli.totale} planes tracked from the couch.",
+       "de": "{aerei.voli.totale} Flugzeuge vom Sofa aus verfolgt.",
+       "es": "{aerei.voli.totale} aviones seguidos desde el sofá.",
+       "fr": "{aerei.voli.totale} avions suivis depuis le canapé.",
+       "nl": "{aerei.voli.totale} vliegtuigen gevolgd vanaf de bank."
       }
      },
      "cinefilo": {
       "nome": {
        "it": "Il Cinefilo",
-       "en": "The Movie Buff"
+       "en": "The Movie Buff",
+       "de": "Der Filmfan",
+       "es": "Fan del cine",
+       "fr": "Le cinéphile",
+       "nl": "De filmfan"
       },
       "tratto": {
        "it": "Pop-corn",
-       "en": "Popcorn"
+       "en": "Popcorn",
+       "de": "Popcorn",
+       "es": "Palomitas",
+       "fr": "Pop-corn",
+       "nl": "Popcorn"
       },
       "descrizione": {
        "it": "{media.ore|0} ore davanti allo schermo.",
-       "en": "{media.ore|0} hours in front of the screen."
+       "en": "{media.ore|0} hours in front of the screen.",
+       "de": "{media.ore|0} Stunden vor dem Bildschirm.",
+       "es": "{media.ore|0} horas delante de la pantalla.",
+       "fr": "{media.ore|0} heures devant l'écran.",
+       "nl": "{media.ore|0} uur voor het scherm."
       }
      },
      "guardiano": {
       "nome": {
        "it": "Il Guardiano",
-       "en": "The Guardian"
+       "en": "The Guardian",
+       "de": "Der Wächter",
+       "es": "Guardián de la casa",
+       "fr": "Le gardien",
+       "nl": "De bewaker"
       },
       "tratto": {
        "it": "Sempre all'erta",
-       "en": "Always alert"
+       "en": "Always alert",
+       "de": "Immer wachsam",
+       "es": "Siempre alerta",
+       "fr": "Toujours en alerte",
+       "nl": "Altijd alert"
       },
       "descrizione": {
        "it": "{sicurezza.ore_inserito|0} ore di allarme inserito.",
-       "en": "{sicurezza.ore_inserito|0} hours armed."
+       "en": "{sicurezza.ore_inserito|0} hours armed.",
+       "de": "{sicurezza.ore_inserito|0} Stunden scharf geschaltet.",
+       "es": "{sicurezza.ore_inserito|0} horas con la alarma activada.",
+       "fr": "{sicurezza.ore_inserito|0} heures sous alarme.",
+       "nl": "{sicurezza.ore_inserito|0} uur ingeschakeld."
       }
      },
      "equilibrato": {
       "nome": {
        "it": "L'Equilibrato",
-       "en": "The Balanced One"
+       "en": "The Balanced One",
+       "de": "Der Ausgeglichene",
+       "es": "Equilibrio perfecto",
+       "fr": "L'équilibré",
+       "nl": "De evenwichtige"
       },
       "descrizione": {
        "it": "Un po' di tutto, senza esagerare. La casa perfetta.",
-       "en": "A bit of everything, nothing excessive. The perfect home."
+       "en": "A bit of everything, nothing excessive. The perfect home.",
+       "de": "Von allem etwas, nichts im Übermaß. Das perfekte Zuhause.",
+       "es": "Un poco de todo, nada en exceso. La casa perfecta.",
+       "fr": "Un peu de tout, sans excès. La maison parfaite.",
+       "nl": "Van alles wat, nergens te veel van. Het perfecte huis."
       }
      }
     }
@@ -2335,7 +2999,11 @@
   "durata": 15,
   "nome": {
    "it": "Riepilogo",
-   "en": "Summary"
+   "en": "Summary",
+   "de": "Zusammenfassung",
+   "es": "Resumen",
+   "fr": "Résumé",
+   "nl": "Samenvatting"
   },
   "palette": [
    "#111111",
@@ -2353,7 +3021,11 @@
     "tipo": "etichetta",
     "testo": {
      "it": "Il tuo {periodo}",
-     "en": "Your {periodo}"
+     "en": "Your {periodo}",
+     "de": "Dein {periodo}",
+     "es": "Tu {periodo}",
+     "fr": "Votre bilan {periodo}",
+     "nl": "Jouw {periodo}"
     }
    },
    {
@@ -2363,7 +3035,11 @@
       "largo": true,
       "etichetta": {
        "it": "Personalità",
-       "en": "Personality"
+       "en": "Personality",
+       "de": "Persönlichkeit",
+       "es": "Personalidad",
+       "fr": "Personnalité",
+       "nl": "Persoonlijkheid"
       },
       "testo": "{__persona}"
      },
@@ -2371,56 +3047,88 @@
       "largo": true,
       "etichetta": {
        "it": "Automazione top",
-       "en": "Top automation"
+       "en": "Top automation",
+       "de": "Top-Automation",
+       "es": "Automatización n.º 1",
+       "fr": "Automatisation n° 1",
+       "nl": "Topautomatisering"
       },
       "testo": "{automazioni.auto.top.0.nome}"
      },
      {
       "etichetta": {
        "it": "Esecuzioni",
-       "en": "Runs"
+       "en": "Runs",
+       "de": "Ausführungen",
+       "es": "Ejecuciones",
+       "fr": "Exécutions",
+       "nl": "Uitvoeringen"
       },
       "testo": "{automazioni.auto.totale}"
      },
      {
       "etichetta": {
        "it": "Ore di luce",
-       "en": "Light hours"
+       "en": "Light hours",
+       "de": "Lichtstunden",
+       "es": "Horas de luz",
+       "fr": "Heures de lumière",
+       "nl": "Uren licht"
       },
       "testo": "{luci.ore|0}"
      },
      {
       "etichetta": {
        "it": "Sole",
-       "en": "Sun"
+       "en": "Sun",
+       "de": "Sonne",
+       "es": "Sol",
+       "fr": "Soleil",
+       "nl": "Zon"
       },
       "testo": "{solare.prodotti|0} kWh"
      },
      {
       "etichetta": {
        "it": "Rete",
-       "en": "Grid"
+       "en": "Grid",
+       "de": "Netz",
+       "es": "Red",
+       "fr": "Réseau",
+       "nl": "Net"
       },
       "testo": "{consumi.totale|0} kWh"
      },
      {
       "etichetta": {
        "it": "Pioggia",
-       "en": "Rain"
+       "en": "Rain",
+       "de": "Regen",
+       "es": "Lluvia",
+       "fr": "Pluie",
+       "nl": "Regen"
       },
       "testo": "{meteo.pioggia|0} mm"
      },
      {
       "etichetta": {
        "it": "Aerei",
-       "en": "Planes"
+       "en": "Planes",
+       "de": "Flugzeuge",
+       "es": "Aviones",
+       "fr": "Avions",
+       "nl": "Vliegtuigen"
       },
       "testo": "{aerei.voli.totale}"
      },
      {
       "etichetta": {
        "it": "Porte aperte",
-       "en": "Doors opened"
+       "en": "Doors opened",
+       "de": "Türöffnungen",
+       "es": "Puertas abiertas",
+       "fr": "Portes ouvertes",
+       "nl": "Deuren geopend"
       },
       "testo": "{porte.aperture}"
      },
@@ -2434,14 +3142,22 @@
     "tipo": "condividi",
     "testo": {
      "it": "Condividi",
-     "en": "Share"
+     "en": "Share",
+     "de": "Teilen",
+     "es": "Compartir",
+     "fr": "Partager",
+     "nl": "Delen"
     }
    },
    {
     "tipo": "riguarda",
     "testo": {
      "it": "Riguarda",
-     "en": "Replay"
+     "en": "Replay",
+     "de": "Nochmal",
+     "es": "Repetir",
+     "fr": "Revoir",
+     "nl": "Opnieuw"
     }
    }
   ]

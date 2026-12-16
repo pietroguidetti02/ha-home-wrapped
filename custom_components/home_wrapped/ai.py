@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
+from .lingue import disponibili
 
 _LOGGER = logging.getLogger(__name__)
 VALIDITA = 24 * 3600   # le frasi del periodo in corso si rifanno al massimo una volta al giorno
@@ -69,7 +70,7 @@ class Frasi:
 
     async def _genera(self, chiave: str, lang: str, valori: dict, pagine: list[str]) -> None:
         try:
-            lingua = "Italian" if lang == "it" else "English"
+            lingua = disponibili(self.hass).get(lang, {}).get("nome_inglese", "English")
             istruzioni = (
                 f"You write the captions of a 'Spotify Wrapped'-style year review of a smart home, in {lingua}. "
                 "For each story id below write ONE short, witty, warm sentence (max 110 characters) about its numbers: "

@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Wrapped",
+        "description": "Le bilan de l'année de votre maison, en stories animées. Après la configuration, ajoutez la carte « Home Wrapped » à un tableau de bord. Le comptage (lumières, portes, automatisations) commence aujourd'hui ; l'énergie, les températures et la pluie viennent des statistiques que vous avez déjà."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Wrapped est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Home Wrapped",
+        "menu_options": {
+          "fonti": "Sources de données",
+          "pagine": "Pages et automatisations à masquer",
+          "salva": "Enregistrer et fermer",
+          "notifica": "Notification annuelle",
+          "aspetto": "Apparence",
+          "diagnosi": "Ce que j'ai trouvé"
+        }
+      },
+      "fonti": {
+        "title": "Sources de données",
+        "description": "Laissez vide pour la détection automatique. Open-Meteo : archive météo gratuite ; elle reçoit uniquement la position de votre maison, arrondie à environ 1 km.",
+        "data": {
+          "pioggia": "Pluie (précipitations totales)",
+          "temp_esterna": "Température extérieure",
+          "vento": "Vitesse du vent",
+          "pihole_bloccati": "Pi-hole : publicités bloquées aujourd'hui",
+          "pihole_percento": "Pi-hole : % bloqué",
+          "velocita_download": "Débit Internet descendant",
+          "velocita_upload": "Débit Internet montant",
+          "meteo_storico": "Compléter la météo avec Open-Meteo (jours sans données HA)"
+        }
+      },
+      "pagine": {
+        "title": "Pages et automatisations",
+        "description": "Les pages sans données disparaissent d'elles-mêmes : vous pouvez en masquer d'autres ici.",
+        "data": {
+          "pagine_spente": "Pages masquées",
+          "escludi_tecniche": "Exclure les automatisations « techniques » (plus de 100 exécutions par jour)",
+          "automazioni_escluse": "Automatisations à exclure"
+        }
+      },
+      "notifica": {
+        "title": "Notification « Votre année est prête »",
+        "description": "Envoyée une fois par an, comme celle de Spotify ; la toucher ouvre le Wrapped en plein écran. En janvier, elle concerne l'année qui vient de se terminer. Pour la tester : action home_wrapped.invia_notifica.",
+        "data": {
+          "notifica_attiva": "Activée",
+          "notifica_servizi": "Envoyer à (services de notification)",
+          "notifica_giorno": "Jour (MM-JJ)",
+          "notifica_ora": "Heure",
+          "notifica_titolo": "Titre (vide = par défaut)",
+          "notifica_testo": "Message (vide = par défaut)",
+          "notifica_mensile": "Aussi un bilan mensuel (le 1er)"
+        }
+      },
+      "aspetto": {
+        "title": "Apparence",
+        "description": "La page /home-wrapped s'ouvre toujours en plein écran ; pour une TV, ajoutez ?ciclo=1. Légendes par IA : l'agent choisi reçoit les chiffres et les noms des stories (si c'est un service cloud, ils quittent votre maison).",
+        "data": {
+          "lingua": "Langue",
+          "barra_laterale": "Afficher dans la barre latérale",
+          "classifiche_persone": "Stories par personne (qui allume le plus, retour le plus tardif)",
+          "descrizioni_per_tutti": "Montrer aussi les descriptions des automatisations aux utilisateurs non administrateurs",
+          "musica": "Musique de fond (démarre seulement en touchant ♪)",
+          "ai_attiva": "Légendes écrites par IA",
+          "ai_entita": "Agent IA à utiliser (vide = par défaut)"
+        }
+      },
+      "diagnosi": {
+        "title": "Ce que j'ai trouvé",
+        "description": "{elenco}"
+      }
+    }
+  },
+  "services": {
+    "ricalcola": {
+      "name": "Recalculer",
+      "description": "Vide le cache pour que les chiffres soient recalculés à la prochaine ouverture du Wrapped."
+    },
+    "invia_notifica": {
+      "name": "Envoyer la notification maintenant",
+      "description": "Envoie la notification maintenant à tous les services choisis (test)."
+    }
+  },
+  "selector": {
+    "musica": {
+      "options": {
+        "sintetizzata": "Synthétisée (sans fichiers)",
+        "nessuna": "Aucune"
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from .const import CARTELLA_UTENTE, DOMAIN, PANNELLO, URL_BASE
+from .lingue import scegli, testo
 from .ai import Frasi
 from .contatori import Contatori
 from .notifica import Notifica, async_invia
@@ -98,6 +99,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         dati["registrato"] = True
 
     incluse = await hass.async_add_executor_job(_leggi_json, CARTELLA / "pagine.json")
+    dati["lingue"] = await hass.async_add_executor_job(_leggi_json, CARTELLA / "lingue.json")
     utente = await hass.async_add_executor_job(_leggi_pagine_utente, Path(hass.config.path(CARTELLA_UTENTE, "pagine")))
     contatori = Contatori(hass)
     eventi, campi = _eventi_delle_pagine(incluse + utente)
@@ -130,13 +132,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _pannello(hass: HomeAssistant, opzioni) -> None:
     """Pagina a schermo intero. Visibile a tutti gli utenti (anche non admin); in barra laterale solo se scelto."""
     async_remove_panel(hass, PANNELLO, warn_if_unknown=False)
-    lingua_it = (hass.config.language or "").startswith("it")
     barra = opzioni.get("barra_laterale", True)
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANNELLO, webcomponent_name="home-wrapped-panel",
-        sidebar_title=("Il mio anno" if lingua_it else "Wrapped") if barra else None,
+        sidebar_title=testo(hass, scegli(hass, opzioni), "barra") if barra else None,
         sidebar_icon="mdi:gift-outline" if barra else None,
         module_url=hass.data[DOMAIN]["js"], embed_iframe=False, require_admin=False,
+        config={"lingua": opzioni.get("lingua") or "auto"},  # la leggono card e pannello (hass.panels)
     )
 
 
@@ -205,7 +207,7 @@ async def ws_dati(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     ora = dt_util.now()
     anno = msg.get("anno") or ora.year
     risultato = await raccolta.async_calcola(anno, pagine, mese)
-    lang = "it" if msg["lingua"].startswith("it") else "en"
+    lang = scegli(hass, opzioni, msg["lingua"])
     attuale = anno == ora.year and (not mese or mese == ora.month)
     mostrate = [pid for pid, d in risultato["diagnosi"].items()
                 if len(d["mancano"]) < len(d["fonti"]) or not d["fonti"]]

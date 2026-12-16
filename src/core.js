@@ -42,6 +42,16 @@
   const svg = (k, cls = "") => (IC[k] ? `<svg viewBox="0 0 24 24" class="${cls}"><path d="${IC[k]}"/></svg>` : "");
 
   // ---------- testi e valori ----------
+  const LINGUE = __LINGUE__; // da lingue/*.json (build.py): per una lingua nuova basta tradurre un file
+  // lingua fissata nelle opzioni (arriva con la configurazione del pannello), se no quella dell'utente, se no inglese
+  function linguaDi(hass) {
+    const fissa = hass?.panels?.["home-wrapped"]?.config?.lingua;
+    const l = [fissa, hass?.locale?.language || hass?.language || navigator.language].map((x) => String(x || "").slice(0, 2).toLowerCase());
+    return l.find((x) => LINGUE[x]) || "en";
+  }
+  // testo dell'interfaccia; U = testo semplice (da proteggere con esc), UH = gia' pronto per innerHTML (**grassetto**)
+  const U = (lang, k, v = {}) => Object.entries(v).reduce((t, [a, b]) => t.split(`{${a}}`).join(String(b)), LINGUE[lang]?.[k] || LINGUE.en[k] || k);
+  const UH = (lang, k, v) => esc(U(lang, k, v)).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   function T(v, lang) { // testo semplice o {it, en, ...}
     if (v == null) return "";
     if (typeof v === "object") return v[lang] ?? v.en ?? Object.values(v)[0] ?? "";
@@ -57,13 +67,13 @@
   function fmt(n, lang, dec) {
     if (typeof n !== "number" || !isFinite(n)) return String(n ?? "");
     const d = dec ?? (Math.abs(n) < 100 && n % 1 ? 1 : 0);
-    return n.toLocaleString(lang === "it" ? "it-IT" : lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+    return n.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function data(mmgg, lang) {
     const s = String(mmgg ?? "");
     if (!/^\d{4}$/.test(s)) return s;
     const d = new Date(2001, +s.slice(0, 2) - 1, +s.slice(2));
-    return d.toLocaleDateString(lang === "it" ? "it-IT" : lang, { day: "numeric", month: "long" });
+    return d.toLocaleDateString(lang, { day: "numeric", month: "long" });
   }
   // "{percorso}" "{percorso|data}" "{percorso|1}" (decimali) "{percorso|x0.25}" (moltiplica) "{percorso|x0.25|0}"
   function valoreFiltrato(ctx, espr) {
@@ -128,7 +138,7 @@
     classifica: (b, ctx) => {
       const v = cerca(ctx, b.valore); if (!Array.isArray(v) || !v.length) return "";
       const u = esc(b.unita || "");
-      const mese = (m) => (b.mese && Number.isInteger(m) ? `<small>${esc((ctx.lang === "it" ? "soprattutto a " : "mostly in ") + new Date(2001, m, 1).toLocaleDateString(ctx.lang, { month: "long" }))}</small>` : "");
+      const mese = (m) => (b.mese && Number.isInteger(m) ? `<small>${esc(U(ctx.lang, "soprattutto", { mese: new Date(2001, m, 1).toLocaleDateString(ctx.lang, { month: "long" }) }))}</small>` : "");
       return `<ol class="rank">${v.slice(0, b.n || 5).map((r, i) => `<li class="in" ${ritardo(i, b.ritardo ?? 0.5)}><span class="n">${i + 1}</span><span class="name">${esc(r.nome)}${mese(r.mese)}</span><span class="v">${esc(fmt(r[b.campo || "valore"], ctx.lang))}${u ? " " + u : ""}</span></li>`).join("")}</ol>`;
     },
     automazioni: (b, ctx) => {
@@ -169,7 +179,7 @@
       const estremo = (a, f) => a.reduce((m, y, i) => (y != null && (m < 0 || f(y, a[m])) ? i : m), -1);
       const segna = (i, a, cls, et) => {
         if (i < 0) return "";
-        const y = a[i], d = mese ? new Date(2001, mese - 1, 1 + i) : new Date(2001, 0, 1 + i), quando = d.toLocaleDateString(ctx.lang === "it" ? "it-IT" : ctx.lang, { day: "numeric", month: "short" });
+        const y = a[i], d = mese ? new Date(2001, mese - 1, 1 + i) : new Date(2001, 0, 1 + i), quando = d.toLocaleDateString(ctx.lang, { day: "numeric", month: "short" });
         const sul = cls === "min" && lo ? lo : cls === "max" && hi ? hi : med;  // il pallino sta sulla linea disegnata
         const sx = (X(i) / W) * 100, sy = (Y(sul[i] ?? a[i]) / H) * 100;
         return `<i class="dot ${cls}" style="left:${sx}%;top:${sy}%"></i><span class="lab ${cls}" style="left:${Math.min(80, Math.max(2, sx - 10))}%;top:${cls === "min" ? `calc(${sy}% + 12px)` : `calc(${sy}% - 30px)`}">${esc(et ? T(et, ctx.lang) + " " : "")}${esc(fmt(y, ctx.lang, b.decimali ?? 1))}${esc(b.unita || "")} · ${esc(quando)}</span>`;
@@ -213,9 +223,9 @@
     variazione: (b, ctx) => {
       const v = cerca(ctx, b.valore + "_var"); if (typeof v !== "number") return "";
       const meglio = b.meglio === "meno" ? v < 0 : b.meglio === "piu" ? v > 0 : null;
-      const prima = ctx.globali.mese ? (ctx.lang === "it" ? "il mese prima" : "last month") : (ctx.lang === "it" ? `il ${ctx.globali.anno - 1}` : `${ctx.globali.anno - 1}`);
+      const prima = U(ctx.lang, ctx.globali.mese ? "rispetto_mese" : "rispetto_anno", { anno: ctx.globali.anno - 1 });
       const cls = meglio === null ? "" : meglio ? "su" : "giu";
-      return `<div class="var ${cls} pop" ${ritardo(0, 1)}>${v >= 0 ? "▲" : "▼"} ${esc(fmt(Math.abs(v), ctx.lang, 0))}% <span>${ctx.lang === "it" ? "rispetto al" : "vs"} ${esc(prima.replace(/^il /, ""))}</span></div>`;
+      return `<div class="var ${cls} pop" ${ritardo(0, 1)}>${v >= 0 ? "▲" : "▼"} ${esc(fmt(Math.abs(v), ctx.lang, 0))}% <span>${esc(prima)}</span></div>`;
     },
     condividi: (b, ctx) => `<button class="cta chiaro pop" data-azione="condividi" type="button" ${ritardo(0, 1.1)}>⤴ ${testo(ctx, b.testo) ?? "Share"}</button>`,
     riguarda: (b, ctx) => `<button class="cta pop" data-azione="riguarda" type="button" ${ritardo(0, 0.9)}>↺ ${testo(ctx, b.testo) ?? "↺"}</button>`,
@@ -363,9 +373,9 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       caricaFont();
       this.lang = lang; this.anno = anno; this.chiudibile = chiudibile; this.ciclo = ciclo; this.alChiudi = alChiudi;
       this.mese = mese; this.diagnosi = diagnosi; this.musica = musica;
-      const nomeMese = mese ? new Date(2001, mese - 1, 1).toLocaleDateString(lang === "it" ? "it-IT" : lang, { month: "long" }) : "";
+      const nomeMese = mese ? new Date(2001, mese - 1, 1).toLocaleDateString(lang, { month: "long" }) : "";
       const periodo = mese ? `${nomeMese} ${anno}` : String(anno);
-      const nel = lang === "it" ? (mese ? `a ${periodo}` : `nel ${anno}`) : `in ${periodo}`;
+      const nel = U(lang, mese ? "nel_mese" : "nel_anno", { periodo });
       const globali = { ...valori, anno, mese, periodo, nel_periodo: nel, dal: dal ? dal.slice(5, 7) + dal.slice(8, 10) : null };
       this.globali = globali;
       if (dal && +dal.slice(0, 4) === anno && dal.slice(5, 10) !== "01-01") globali.dal_parziale = globali.dal;
@@ -402,7 +412,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
         <div class="zone zl" data-dir="-1"></div><div class="zone zr" data-dir="1"></div>
         ${this.pagine.map((x, i) => `<section class="slide"${i ? " hidden" : ""}>${x.html}</section>`).join("")}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}</div>`;
-      if (!this.pagine.length) s.querySelector(".story").insertAdjacentHTML("beforeend", `<div class="slide"><div class="msg">${lang === "it" ? "Ancora pochi dati: torna tra qualche giorno." : "Not enough data yet: come back in a few days."}</div></div>`);
+      if (!this.pagine.length) s.querySelector(".story").insertAdjacentHTML("beforeend", `<div class="slide"><div class="msg">${UH(lang, "pochi_dati")}</div></div>`);
       this._comandi();
       this.vai(0);
       this.t0 = performance.now();
@@ -451,26 +461,26 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
     _foglio(html) {
       this.pausa = true;
       this.shadowRoot.querySelector(".foglio")?.remove();
-      this.shadowRoot.querySelector(".story").insertAdjacentHTML("beforeend", `<div class="foglio" role="dialog">${html}<button class="cta" type="button" data-azione="chiudi-foglio">${this.lang === "it" ? "Chiudi" : "Close"}</button></div>`);
+      this.shadowRoot.querySelector(".story").insertAdjacentHTML("beforeend", `<div class="foglio" role="dialog">${html}<button class="cta" type="button" data-azione="chiudi-foglio">${UH(this.lang, "chiudi")}</button></div>`);
     }
 
     // ⓘ: quali storie mancano e perche'
     info() {
-      const it = this.lang === "it", righe = this.saltate.map((p) => {
+      const L = this.lang, righe = this.saltate.map((p) => {
         const d = this.diagnosi?.[p.id], fonti = d ? Object.values(d.fonti || {}).reduce((a, b) => a + b, 0) : null;
-        const motivo = fonti === null ? "" : fonti === 0 ? (it ? "nessuna entità adatta trovata" : "no matching entities found") : (it ? `${fonti} entità trovate, ancora senza dati` : `${fonti} entities found, no data yet`);
+        const motivo = fonti === null ? "" : U(L, fonti === 0 ? "nessuna_entita" : "entita_senza_dati", { n: fonti });
         return `<li>✗ <strong>${esc(T(p.nome, this.lang) || p.id)}</strong>${motivo ? ` – ${esc(motivo)}` : ""}</li>`;
       });
-      const dal = this.globali.dal_parziale ? `<p>${it ? "Conteggi dal" : "Counts since"} ${esc(data(this.globali.dal_parziale, this.lang))}.</p>` : "";
-      this._foglio(`<h3>${it ? "Cosa ho trovato" : "What I found"}</h3><p>${it ? `${this.pagine.length} storie mostrate.` : `${this.pagine.length} stories shown.`}</p>${dal}
-        ${righe.length ? `<p>${it ? "Storie nascoste (mancano i dati):" : "Hidden stories (no data):"}</p><ul>${righe.join("")}</ul>` : ""}
-        <p>${it ? "Le fonti si cambiano in Impostazioni → Home Wrapped → Configura." : "Change sources in Settings → Home Wrapped → Configure."}</p>`);
+      const dal = this.globali.dal_parziale ? `<p>${UH(L, "conteggi_dal", { data: data(this.globali.dal_parziale, L) })}</p>` : "";
+      this._foglio(`<h3>${UH(L, "trovato")}</h3><p>${UH(L, "storie_mostrate", { n: this.pagine.length })}</p>${dal}
+        ${righe.length ? `<p>${UH(L, "nascoste")}</p><ul>${righe.join("")}</ul>` : ""}
+        <p>${UH(L, "cambia_fonti")}</p>`);
     }
 
     // immagine 1080x1920 della scheda riassuntiva, da condividere o salvare
     async condividi() {
       const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
-      const g = c.getContext("2d"), pal = this.pagine[this.idx]?.pal || PAL_BASE, it = this.lang === "it";
+      const g = c.getContext("2d"), pal = this.pagine[this.idx]?.pal || PAL_BASE;
       try { await document.fonts?.load("900 80px Unbounded"); } catch (e) { /* font di riserva */ }
       const sf = g.createLinearGradient(0, 0, W, H); sf.addColorStop(0, pal[0]); sf.addColorStop(1, pal[1]); g.fillStyle = sf; g.fillRect(0, 0, W, H);
       [[pal[2], 150, 250, 520], [pal[3], 950, 1600, 620], [pal[4], 700, 900, 360]].forEach(([col, x, y, r]) => {
@@ -491,7 +501,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
         g.fillStyle = "rgba(255,255,255,.75)"; g.font = `700 28px ${corpo}`; g.fillText(k.toUpperCase(), x, y0 + yy + 50, w);
         g.fillStyle = "#fff"; g.font = `800 ${largo ? 64 : 54}px ${disp}`; g.fillText(v, x, y0 + yy + 122, w);
       }
-      g.fillStyle = "rgba(255,255,255,.7)"; g.font = `600 28px ${corpo}`; g.fillText(it ? "Il mio anno in casa con Home Assistant" : "My year at home with Home Assistant", 90, H - 90);
+      g.fillStyle = "rgba(255,255,255,.7)"; g.font = `600 28px ${corpo}`; g.fillText(U(this.lang, "mio_anno"), 90, H - 90, W - 180);
       const blob = await new Promise((r) => c.toBlob(r, "image/png"));
       const nome = `home-wrapped-${this.globali.periodo.replace(/\s+/g, "-")}.png`;
       try {
@@ -499,7 +509,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
         if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: "Home Wrapped" }); return; }
       } catch (e) { if (e?.name === "AbortError") return; }
       const url = URL.createObjectURL(blob);
-      this._foglio(`<img src="${url}" alt="Home Wrapped"><p>${it ? "Tieni premuto sull'immagine (o tasto destro) per salvarla." : "Long-press (or right-click) the image to save it."}</p><a class="cta chiaro" href="${url}" download="${esc(nome)}">${it ? "Scarica" : "Download"}</a>`);
+      this._foglio(`<img src="${url}" alt="Home Wrapped"><p>${UH(this.lang, "salva_img")}</p><a class="cta chiaro" href="${url}" download="${esc(nome)}">${UH(this.lang, "scarica")}</a>`);
     }
 
     // musica sintetizzata (niente file, niente diritti): accordi morbidi + arpeggio leggero, parte solo col tocco
@@ -608,7 +618,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       const colore = (v) => { const st = [[20, 32, 74], [0, 229, 255], [255, 47, 209], [255, 255, 255]], x = v * 3, a = Math.min(2, Math.floor(x)), f = x - a; return st[a].map((q, j) => Math.round(q + (st[a + 1][j] - q) * f)); };
       const inizio = performance.now(), ordinate = [...stanze].sort((a, b) => a.z - b.z);
       const frame = (now) => {
-        const t = (now - inizio) / 1000, ang = -0.6 + (RM() ? 0 : t * 0.25), cresci = RM() ? 1 : Math.min(1, t / 1.6);
+        const t = Math.max(0, now - inizio) / 1000, /* il primo fotogramma puo' avere un orario precedente a inizio */ ang = -0.6 + (RM() ? 0 : t * 0.25), cresci = RM() ? 1 : Math.min(1, t / 1.6);
         const W = cv.width, H = cv.height, sc = Math.min(W, H * 1.6) / (mx * 2.3);
         ctx.clearRect(0, 0, W, H);
         const proj = (x, y, z) => { const dx = x - cx, dy = y - cy, rx = dx * Math.cos(ang) - dy * Math.sin(ang), ry = dx * Math.sin(ang) + dy * Math.cos(ang); return [W / 2 + rx * sc, H * 0.6 + ry * sc * 0.5 - z * sc * 0.9]; };
@@ -672,17 +682,16 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
     set hass(h) { const prima = this._hass; this._hass = h; if (!prima) this._disegna(); }
     getCardSize() { return 2; }
     static getStubConfig() { return {}; }
-    get lang() { const l = (this._hass?.locale?.language || this._hass?.language || navigator.language || "en").slice(0, 2); return l === "it" ? "it" : "en"; }
+    get lang() { return linguaDi(this._hass); }
     get anno() { const a = +this.config?.anno; if (a) return a; const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 15 ? d.getFullYear() - 1 : d.getFullYear(); }
 
     _disegna() {
       if (!this.config) return;
       if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       caricaFont();
-      const it = this.lang === "it";
       const m = this.config.mese === "precedente" ? ((new Date().getMonth() + 11) % 12) + 1 : +this.config.mese || null;
-      const nomeM = m ? new Date(2001, m - 1, 1).toLocaleDateString(it ? "it-IT" : "en", { month: "long" }) : "";
-      const titolo = this.config.titolo || (m ? (it ? `Il tuo ${nomeM} in casa` : `Your ${nomeM} at home`) : (it ? `Il tuo ${this.anno} in casa` : `Your ${this.anno} at home`));
+      const nomeM = m ? new Date(2001, m - 1, 1).toLocaleDateString(this.lang, { month: "long" }) : "";
+      const titolo = this.config.titolo || U(this.lang, m ? "titolo_mese" : "titolo_anno", { mese: nomeM, anno: this.anno });
       this.shadowRoot.innerHTML = `<style>
         :host{display:block}
         button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;border-radius:var(--ha-card-border-radius,16px);cursor:pointer;color:#fff;
@@ -695,7 +704,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
         .s{font:500 13px Inter,system-ui,sans-serif;opacity:.75;margin-top:3px;position:relative;z-index:1}
         .err{font:500 12px Inter,system-ui,sans-serif;color:#ffb3b3;margin-top:4px}
         @media (prefers-reduced-motion:reduce){button{animation:none}}</style>
-        <button type="button"><span class="ico">H</span><span><div class="t">${esc(titolo)}</div><div class="s">${it ? "Tocca per vedere le storie" : "Tap to watch the stories"}</div><div class="err" hidden></div></span></button>`;
+        <button type="button"><span class="ico">H</span><span><div class="t">${esc(titolo)}</div><div class="s">${UH(this.lang, "tocca")}</div><div class="err" hidden></div></span></button>`;
       this.shadowRoot.querySelector("button").onclick = () => this.apri();
     }
 
@@ -715,7 +724,7 @@ p{margin:0;font-size:15px;line-height:1.45;color:var(--dim);max-width:34ch}p str
       try {
         await avviaPlayer(this._hass, document.body, { anno, mese, lang: this.lang, extra: this.config.pagine });
       } catch (e) {
-        err.textContent = (this.lang === "it" ? "Non riesco a leggere i dati: " : "Could not load data: ") + (e?.message || e?.code || e);
+        err.textContent = U(this.lang, "errore_dati", { errore: e?.message || e?.code || e });
         err.hidden = false;
       }
     }
@@ -754,7 +763,7 @@ h2{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:
   class HomeWrappedPanel extends HTMLElement {
     set hass(h) { const prima = this._hass; this._hass = h; if (!prima) this._avvia(); }
     set narrow(_) {} set route(_) {} set panel(_) {}
-    get lang() { const l = (this._hass.locale?.language || this._hass.language || "en").slice(0, 2); return l === "it" ? "it" : "en"; }
+    get lang() { return linguaDi(this._hass); }
 
     async _avvia() {
       caricaFont();
@@ -773,39 +782,35 @@ h2{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:
         await avviaPlayer(this._hass, this.shadowRoot, { anno, mese, lang: this.lang, ciclo,
           alChiudi: () => (daLink && history.length <= 1 ? location.assign("/") : this._copertina()) });
       } catch (e) {
-        this.shadowRoot.innerHTML = `<p style="color:#fff;padding:24px;font-family:system-ui">${this.lang === "it" ? "Home Wrapped non disponibile: " : "Home Wrapped unavailable: "}${esc(e?.message || e?.code || e)}</p>`;
+        this.shadowRoot.innerHTML = `<p style="color:#fff;padding:24px;font-family:system-ui">${UH(this.lang, "non_disponibile", { errore: e?.message || e?.code || e })}</p>`;
       }
     }
 
     async _copertina() {
-      const it = this.lang === "it", ora = new Date();
+      const L = this.lang, ora = new Date();
       const annoPred = ora.getMonth() === 0 && ora.getDate() <= 15 ? ora.getFullYear() - 1 : ora.getFullYear();
       this._anno = this._anno || annoPred;
       const anno = this._anno, inCorso = anno === ora.getFullYear();
       let dal = null;
       try { dal = (await this._hass.callWS({ type: "home_wrapped/dati", anno, lingua: this.lang })).dal; } catch (e) { /* senza data di inizio */ }
       const dalD = dal ? new Date(dal) : null, dalAnno = dalD && dalD.getFullYear() === anno ? dalD : null;
-      const fmtGiorno = (d) => d.toLocaleDateString(it ? "it-IT" : this.lang, { day: "numeric", month: "long" });
+      const fmtGiorno = (d) => d.toLocaleDateString(L, { day: "numeric", month: "long" });
       const ultimoMese = inCorso ? ora.getMonth() + 1 : 12;
       const mesi = Array.from({ length: ultimoMese }, (_, i) => i + 1).reverse();
-      const nomeMese = (m) => new Date(2001, m - 1, 1).toLocaleDateString(it ? "it-IT" : this.lang, { month: "long" });
+      const nomeMese = (m) => new Date(2001, m - 1, 1).toLocaleDateString(L, { month: "long" });
       const parziale = (m) => dalAnno && m < dalAnno.getMonth() + 1;
       const anni = [anno - 1, anno + 1].filter((a) => a <= ora.getFullYear() && a >= 2020);
-      const sottotitolo = inCorso
-        ? (it ? `Fin qui, aggiornato a oggi ${fmtGiorno(ora)}` : `So far, updated today ${fmtGiorno(ora)}`)
-        : (it ? "L'anno completo" : "The full year");
+      const sottotitolo = U(L, inCorso ? "fin_qui" : "completo", { data: fmtGiorno(ora) });
       this.shadowRoot.innerHTML = `<style>${CSS_COPERTINA}</style><div class="c"><div class="blob b1"></div><div class="blob b2"></div><div class="box">
         <div class="logo"><b>H</b>Home Wrapped</div>
-        <h1>${it ? `Il tuo ${anno} in casa` : `Your ${anno} at home`}</h1>
-        <button class="anno" type="button" data-anno="${anno}"><span>${it ? `Guarda il tuo ${anno}` : `Watch your ${anno}`}<small>${esc(sottotitolo)}</small></span><span class="play">▶</span></button>
-        ${dalAnno ? `<p class="nota">${it
-          ? `Luci, porte, automazioni e aerei si contano dal <b>${esc(fmtGiorno(dalAnno))}</b> (quando hai installato Home Wrapped). Energia, temperature e meteo coprono tutto l'anno.`
-          : `Lights, doors, automations and planes are counted since <b>${esc(fmtGiorno(dalAnno))}</b> (when you installed Home Wrapped). Energy, temperatures and weather cover the whole year.`}</p>` : ""}
-        <h2>${it ? "Riepiloghi mensili" : "Monthly recaps"}</h2>
+        <h1>${UH(L, "titolo_anno", { anno })}</h1>
+        <button class="anno" type="button" data-anno="${anno}"><span>${UH(L, "guarda", { anno })}<small>${esc(sottotitolo)}</small></span><span class="play">▶</span></button>
+        ${dalAnno ? `<p class="nota">${UH(L, "nota_dal", { data: fmtGiorno(dalAnno) })}</p>` : ""}
+        <h2>${UH(L, "mensili")}</h2>
         <div class="mesi">${mesi.map((m) => `<button type="button" data-mese="${m}" class="${parziale(m) ? "parziale" : ""}">${esc(nomeMese(m))}${
-          inCorso && m === ultimoMese ? `<small>${it ? "in corso" : "so far"}</small>` : parziale(m) ? `<small>${it ? "solo energia e meteo" : "energy & weather only"}</small>` : ""}</button>`).join("")}</div>
-        ${anni.length ? `<h2>${it ? "Altri anni" : "Other years"}</h2><div class="altri">${anni.map((a) => `<button type="button" data-cambia="${a}">${a}</button>`).join("")}</div>` : ""}
-        <p>${it ? "Suggerimento: su TV o tablet apri <b>/home-wrapped?ciclo=1</b> per farlo girare da solo." : "Tip: on a TV or tablet open <b>/home-wrapped?ciclo=1</b> to play it in a loop."}</p>
+          inCorso && m === ultimoMese ? `<small>${UH(L, "in_corso")}</small>` : parziale(m) ? `<small>${UH(L, "solo_energia")}</small>` : ""}</button>`).join("")}</div>
+        ${anni.length ? `<h2>${UH(L, "altri_anni")}</h2><div class="altri">${anni.map((a) => `<button type="button" data-cambia="${a}">${a}</button>`).join("")}</div>` : ""}
+        <p>${UH(L, "suggerimento")}</p>
       </div></div>`;
       this.shadowRoot.querySelector(".anno").onclick = () => this._guarda(anno, null);
       this.shadowRoot.querySelectorAll("[data-mese]").forEach((b) => (b.onclick = () => this._guarda(anno, +b.dataset.mese)));
@@ -815,5 +820,5 @@ h2{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:
   customElements.define("home-wrapped-panel", HomeWrappedPanel);
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "home-wrapped-card", name: "Home Wrapped", description: "Your home's year in review, as animated stories.", preview: false });
-  window.homeWrapped = { versione: "__VERSIONE__", BLOCCHI, IC, esc };
+  window.homeWrapped = { versione: "__VERSIONE__", BLOCCHI, IC, esc, linguaDi };
 })();

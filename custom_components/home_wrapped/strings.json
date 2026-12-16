@@ -63,6 +63,7 @@
         "title": "Appearance",
         "description": "The /home-wrapped page always opens full screen; for a TV add ?ciclo=1. AI captions: the chosen agent receives the stories' numbers and names (if it is a cloud service, they leave your home).",
         "data": {
+          "lingua": "Language",
           "barra_laterale": "Show in the sidebar",
           "classifiche_persone": "Per-person stories (who switches most lights, latest homecoming)",
           "descrizioni_per_tutti": "Show automation descriptions to non-admin users too",

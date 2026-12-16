@@ -36,7 +36,12 @@ def main() -> None:
     pagine = valida.leggi_pagine(RADICE / "pagine")
     if valida.main([]) != 0:
         raise SystemExit("Pagine non valide: correggile e rilancia.")
-    js = (RADICE / "src" / "core.js").read_text(encoding="utf-8").replace("__VERSIONE__", versione)
+    lingue = valida.leggi_lingue(RADICE / "lingue")
+    pagine = [valida.traduci(p, lingue) for p in pagine]
+    ui = json.dumps({k: v["ui"] for k, v in lingue.items()}, ensure_ascii=False)
+    js = (RADICE / "src" / "core.js").read_text(encoding="utf-8").replace("__VERSIONE__", versione).replace("__LINGUE__", ui)
+    scrivi(COMP / "lingue.json", json.dumps({k: {"nome": v["nome"], "nome_inglese": v["nome_inglese"], "mesi": v["mesi"], **v["integrazione"]}
+                                             for k, v in lingue.items()}, ensure_ascii=False, indent=1) + "\n")
     scrivi(COMP / "www" / "home-wrapped.js", js)
     scrivi(COMP / "pagine.json", json.dumps(pagine, ensure_ascii=False, indent=1) + "\n")
 
@@ -52,9 +57,10 @@ def main() -> None:
 <script>
 const D = {dati};
 const q = new URLSearchParams(location.search);
+const lang = window.homeWrapped.linguaDi({{ language: q.get("lang") || navigator.language }});
 const p = document.createElement("home-wrapped-player");
 document.body.appendChild(p);
-p.apri({{ pagine: D.pagine, valori: D.valori, anno: D.anno, dal: D.dal, frasi: q.get("lang") === "en" ? {{}} : D.frasi, mese: +q.get("mese") || null, lang: q.get("lang") || (navigator.language.startsWith("it") ? "it" : "en"),
+p.apri({{ pagine: D.pagine, valori: D.valori, anno: D.anno, dal: D.dal, frasi: lang === "it" ? D.frasi : {{}}, mese: +q.get("mese") || null, lang,
   chiudibile: false, ciclo: q.get("ciclo") === "1", nota: "Anteprima · dati di esempio / Preview · sample data" }});
 if (+q.get("p")) p.vai(+q.get("p"));
 if (q.get("condividi")) setTimeout(() => p.condividi(), 300);

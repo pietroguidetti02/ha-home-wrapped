@@ -16,33 +16,26 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, PANNELLO
+from .lingue import nome_mese, scegli, testo
 
 _LOGGER = logging.getLogger(__name__)
 PREDEFINITI = {"notifica_giorno": "12-01", "notifica_ora": "18:00"}
 
 
 def testi(hass: HomeAssistant, opzioni: dict, anno: int) -> tuple[str, str]:
-    it = (hass.config.language or "").startswith("it")
-    titolo = opzioni.get("notifica_titolo") or (f"Il tuo {anno} in casa è pronto 🎁" if it else f"Your {anno} at home is ready 🎁")
-    testo = opzioni.get("notifica_testo") or (
-        "Tocca per vedere com'è andato l'anno della casa." if it else "Tap to see how your home's year went.")
-    return titolo, testo
+    lingua = scegli(hass, opzioni)
+    return (opzioni.get("notifica_titolo") or testo(hass, lingua, "anno_titolo", anno=anno),
+            opzioni.get("notifica_testo") or testo(hass, lingua, "anno_testo"))
 
 
-def testi_mese(hass: HomeAssistant, anno: int, mese: int) -> tuple[str, str]:
-    it = (hass.config.language or "").startswith("it")
-    nomi_it = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre",
-               "ottobre", "novembre", "dicembre"]
-    nomi_en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-               "November", "December"]
-    if it:
-        return f"Il tuo {nomi_it[mese - 1]} in casa 🏠", "Un minuto per vedere com'è andato il mese."
-    return f"Your {nomi_en[mese - 1]} at home 🏠", "One minute to see how the month went."
+def testi_mese(hass: HomeAssistant, opzioni: dict, mese: int) -> tuple[str, str]:
+    lingua = scegli(hass, opzioni)
+    return testo(hass, lingua, "mese_titolo", mese=nome_mese(hass, lingua, mese)), testo(hass, lingua, "mese_testo")
 
 
 async def async_invia(hass: HomeAssistant, opzioni: dict, anno: int, mese: int | None = None) -> int:
     """Manda la notifica a tutti i servizi scelti. Restituisce quanti invii sono riusciti."""
-    titolo, testo = testi_mese(hass, anno, mese) if mese else testi(hass, opzioni, anno)
+    titolo, messaggio = testi_mese(hass, opzioni, mese) if mese else testi(hass, opzioni, anno)
     url = f"/{PANNELLO}?anno={anno}" + (f"&mese={mese}" if mese else "")
     riusciti = 0
     for servizio in opzioni.get("notifica_servizi", []):
@@ -52,7 +45,7 @@ async def async_invia(hass: HomeAssistant, opzioni: dict, anno: int, mese: int |
             continue
         try:
             await hass.services.async_call("notify", nome, {
-                "title": titolo, "message": testo,
+                "title": titolo, "message": messaggio,
                 "data": {"clickAction": url, "url": url, "tag": f"home_wrapped_{anno}_{mese or 0}", "group": "home_wrapped"},
             }, blocking=True)
             riusciti += 1

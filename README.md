@@ -8,13 +8,18 @@ rotating neon 3D house and a smart-home "personality". It works on phones, table
 
 <p align="center"><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/demo.gif" width="300" alt="Home Wrapped demo"></p>
 
-<p align="center"><a href="https://pietroguidetti02.github.io/ha-home-wrapped/anteprima.html?lang=en"><b>▶ Try the live demo in your browser</b></a> &nbsp;·&nbsp; no install, sample data</p>
+<p align="center"><a href="https://pietroguidetti02.github.io/ha-home-wrapped/anteprima.html?lang=en"><b>▶ Try the live demo in your browser</b></a> &nbsp;·&nbsp; no install, sample data &nbsp;·&nbsp; <a href="https://community.home-assistant.io/t/home-wrapped-your-home-assistant-year-as-animated-stories/1040055"><b>💬 Forum topic</b></a></p>
 
 <table align="center"><tr><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/intro.png" width="180" alt="intro"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/automations.png" width="180" alt="automations"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/neon-house.png" width="180" alt="neon-house"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/temperature-year.png" width="180" alt="temperature-year"></td></tr>
 <tr><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/solar.png" width="180" alt="solar"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/weather.png" width="180" alt="weather"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/personality.png" width="180" alt="personality"></td><td><img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/summary.png" width="180" alt="summary"></td></tr></table>
 
 <p align="center"><b>On a TV or PC</b> it switches to a landscape layout:<br>
 <img src="https://raw.githubusercontent.com/pietroguidetti02/ha-home-wrapped/master/docs/media/tv-temperature.png" width="640" alt="TV layout"></p>
+
+**Languages:** English, Italian, German, French, Spanish and Dutch. Each user sees their own Home Assistant language, or you can
+pick one in **Configure → Appearance**. Spotted a mistake, or want to add yours? It is one file: see [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
+
+**Questions and ideas:** [Home Assistant forum](https://community.home-assistant.io/t/home-wrapped-your-home-assistant-year-as-animated-stories/1040055). **Bugs:** [GitHub issues](https://github.com/pietroguidetti02/ha-home-wrapped/issues).
 
 ## Install
 
